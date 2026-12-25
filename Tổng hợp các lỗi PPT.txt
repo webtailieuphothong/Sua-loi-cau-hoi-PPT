@@ -1,0 +1,574 @@
+- Project 2, câu 7 yêu cầu thiết kế chuột phải lên 8 slide mẫu bên trái vùng 2, thay vì liên kết tại vùng 1. (sử dụng chung Project 6 câu 4, Project  7 câu 1)
+xlQ('7. Add a <u>section</u> named “<b>Focus</b>” <u>before</u> slide 4 (sử dụng chuột phải).',
+'7. Thêm một Section tên "Focus" trước Slide 4.',3,[
+{ text:'Bước 2. Click chuột phải trên Slide 4 cần thêm Section.',
+  popupType:'ppt-clickright-slide',
+  imgResult:'images/P2_Q7_b2_res.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ PSetSection(X,'Slide 4','Untitled Section'); },
+  popupAnswer:{ sheets:P2S(), targetSlide:'Slide 4', command:'Add Section' } },
+{ text:'Bước 3. Thay đổi tên Section theo yêu cầu & chọn xác nhận.',
+  popupType:'ppt-rename-section',
+  imgResult:'images/P2_Q7_b3_res.png', imgFinal:'images/PFinal_P2_C7.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ PSetSection(X,'Slide 4','Focus'); },
+  popupAnswer:{ oldName:'Untitled Section', newName:'Focus',
+    xlVerify:[ {prop:{'Section:Slide 4':'Focus'}} ] } }
+]),
+xlQ('4. Duplicate Slide 3.(Sử dụng chuột phải)',
+'4. Nhân bản (Duplicate) Slide 3.',3,[
+{ text:'Bước 2. Click chuột phải vào Slide 3 ở khung bên trái.',
+  popupType:'ppt-clickright-slide',
+  img:'images/PView1_buoc3.png', imgResult:'images/PHome_buoc2_da.png',hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ sheets:P6S(), targetSlide:'Slide 3', stopAtMenu:true } },
+]),
+xlQ('1b. Delete Slide 10.',
+'Xóa Slide 10 (cách 2. Click phải chuột lên slide cần xóa & chọn lệnh Delete slide).',3,[
+{ text:'Bước 2. Click phải chuột lên slide cần xóa & chọn lệnh Delete slide',
+  popupType:'ppt-clickright-slide',
+  imgResult:'images/PHóm_buoc3.png', imgFinal:'images/PFinal_P7_C1.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ X.deleteSlide('Slide 10'); },
+  popupAnswer:{ sheets:P7S(), targetSlide:'Slide 10', command:'Delete Slide',
+    xlVerify:[ {slideAbsent:'Slide 10'}, {slideCount:9} ] } }
+]),
+
+
+- Project 3, câu 5 kết quả chưa hiển thị chia cột
+xlQ('5. On slide 2, under heading “<b>Food Marketing Facts</b>”, <b>change the formatting</b> of the list to a <u>two-column</u> list.',
+'5. Trên Slide 2, dưới tiêu đề "Food Marketing Facts", định dạng danh sách thành 2 cột (Two Columns).',1,[
+xlData(xlTab('Bước 2. Trên slide 2, Nháy chọn danh sách cần chia cột & chọn "Thẻ" cần thao tác.','Home',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PHome_buoc2_da.png', hotspot:{x:43.7,y:22.1,w:53.6,h:19.6} }),
+   { sheets:P3S(), xlSelect:{sheet:'Slide 2', obj:'Content Placeholder 2'} }),
+xlPick('Bước 3. Nháy chọn mở rộng icon Thêm/xóa cột (Add or Remove Columns ▼) & chọn lệnh "Số cột" cần chia theo yêu cầu.','Home',{
+      midImage:'images/PHomeSub_mrColumn.png', stage1Label:'Add or Remove Columns', stage2Label:'Two Columns', menuWidth:'',
+      hotspots:[
+        {x:0, y:6,  w:143, h:33, label:''},
+        {x:0, y:50,  w:143, h:33, label:''},
+        {x:0, y:94,  w:143, h:33, label:''},
+        {x:0, y:131,  w:143, h:33, label:''}
+      ],
+      correctIndex:1 },
+   { img:'images/PHome1_buoc3.png', imgResult:'images/PHome1_buoc3.png', imgFinal:'images/PFinal_P3_C5.png', hotspot:{x:572,y:83,w:38,h:35},
+     xlApply:function(X){ X.setObject('Slide 2','Content Placeholder 2',{columns:2}); },
+     popupAnswer:{ xlVerify:[ {sheet:'Slide 2', obj:{name:'Content Placeholder 2', columns:2}} ] } })
+]),
+
+- Project 3, câu 8 sử dụng kéo thả slide rất khó khăn, di chuyển chậm, giữ chuột và chỉ kéo thả được bên gốc phải, vị trí khác không được
+xlQ('8. <u>Move</u> the “<b>One of the biggest Tourist Attractions in the world!</b>” slide to the <u>between</u> the <b>Title and the “Food Marketing Facts” slide</b>.',
+'8. Di chuyển Slide "One of the biggest Tourist Attractions in the world!" vào giữa Slide Title và Slide "Food Marketing Facts" (thao tác bằng kéo thả).',1,[
+xlData(xlCmd('Bước 2. Ở khung danh sách slide bên trái, nhấn giữ Slide 5 và kéo thả lên vị trí vạch xanh giữa slide 1 và Slide 2.','Home','Kéo thả Slide',{
+      img:'images/PHome1_buoc3.png', imgResult:'images/PHome1_buoc3.png', imgFinal:'images/PFinal_P3_C8.png', hotspot:{x:0,y:0,w:10,h:10} }),
+   { sheets:P3S(),
+     gridStep:true,
+     xlVerify:[ {sheet:'Slide 5', cell:'', slideOrder:['Slide 1','Slide 5','Slide 2','Slide 3','Slide 4','Slide 6','Slide 7','Slide 8','Slide 9','Slide 10']} ] })
+])
+],
+
+- Project 4, câu 2 khi liên kết với văn bản xong, rê chuột vào văn bản không thấy hiển thị trang web liên kết
+xlQ('2. On slide 2, create a <u>Hyperlink</u> to the sentence “<b>More information</b>” to quick access to <u>site</u>: <b>https://www.pepsico.com</b>.',
+'2. Trên Slide 2, tạo Hyperlink cho câu "More information" liên kết đến trang: https://www.pepsico.com.',1,[
+xlData(xlTab('Bước 2. Trên slide 2, Nháy chọn văn bản cần liên kết & chọn "Thẻ" cần thao tác.','Insert',{
+img:'images/Phome1_buoc3.png', imgResult:'images/PInsert_buoc2_da.png', hotspot:{x:94.8,y:16.9,w:56.2,h:17.9} }),
+   { sheets:P4S(), xlSelect:{sheet:'Slide 2', obj:'TextBox 2'} }),
+xlCmd('Bước 3. Nháy chọn lệnh Liên kết (Hyperlink).','Insert','Insert Link',{
+img:'images/PInsert1_buoc3.png', imgResult:'images/PInsert1_buoc3_Insert_da.png', hotspot:{x:522.8,y:37.3,w:40,h:40.4} }),
+{ text:'Bước 4. Trên hộp thoại Insert Hyperlink, thiết lập theo yêu cầu & chọn xác nhận.',
+  popupType:'ppt-hyperlink',
+  imgResult:'images/PInsert1_buoc3.png', imgFinal:'images/PFinal_P4_C2.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ tab:'existing', textToDisplay:'More information', address:'https://www.pepsico.com',
+    xlVerify:[ {sheet:'Slide 2', obj:{name:'TextBox 2', link:'https://www.pepsico.com'}} ] } }
+]),
+
+- Project 5, câu 1, bước 4 chưa liên kết được popup hiển thị Footer
+xlQ('1. <b>Change</b> the <u>Handout Master</u> so that the <u>left footer</u> contains the text "<b>BT Sport</b>".',
+'1. Chỉnh sửa <u>Handout Master</u> sao cho bên trái (<u>footer</u>) chứa nội dung "<b>BT Sport</b>".',2,[
+xlData(xlTab('Bước 2. Nháy chọn "Thẻ" cần chỉnh sửa Handout Master.','View',{
+      img:'images/PHome1_buoc3.png', imgResult:'images/PView_buoc2_da.png', hotspot:{x:583.7,y:17.8,w:51,h:16.2} }),
+   { sheets:P5S() }),
+xlCmd('Bước 3. Nháy chọn lệnh "Handout Master".','View','Handout Master',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PView1_buoc3_Handoutmaster_da.png', hotspot:{x:306.5,y:42.6,w:58.5,h:63.8},
+      xlApply:function(X){ X.setProp('HandoutView','1'); },
+      popupAnswer:{ xlVerify:[ {prop:{HandoutView:'1'}} ] } }),
+{ text:'Bước 4. Trên thẻ "Handout Master", nhập văn bản theo yêu cầu vào bên trái ô Footer.',
+  popupType:'ppt-handout-master',
+  img:'images/PView1_buoc3.png', imgResult:'images/P5_Q1_b3_res.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ X.setProp('HandoutFooterLeft','BT Sport'); },
+  popupAnswer:{ footer:'BT Sport', xlVerify:[ {prop:{HandoutFooterLeft:'BT Sport'}} ] } },
+xlCmd('Bước 5. Nháy chọn lệnh Đóng hiển thị Handout (Close Master View).','View','Close Master View',{
+      img:'images/PView1_buoc3_Slidemaster.png', imgResult:'images/PView1_buoc4_Master_Close_da.png', imgFinal:'images/PFinal_P5_C1.png', hotspot:{x:480,y:40,w:120,h:50},
+      xlApply:function(X){ X.setProp('HandoutView','0'); },
+      popupAnswer:{ xlVerify:[ {prop:{HandoutView:'0', HandoutFooterLeft:'BT Sport'}} ] } })
+]),
+
+- Project 5, câu 3, trên slide 4 chưa chọn được cột/dòng cụ thể, nó đang chọn nguyên Table.
+xlQ('3. On slide 4, <u>delete the column</u> with the <b>headings "Rank"</b>. <u>Add two blank rows</u> between <b>"Skywheel" and "Botanical Gardens"</b>.',
+'3. Trên Slide 4, xóa cột có tiêu đề "Rank". Thêm 2 dòng trống giữa "Skywheel" và "Botanical Gardens".',1,[
+xlData(xlTab('Bước 2. Trên Slide 4, nháy chọn cột cần xóa & chọn "Tools" cần thao tác.','Table Layout',{
+img:'images/PToolstable_buoc2.png', imgResult:'images/PToolstable_buoc2_Layout_da.png', hotspot:{x:605,y:16,w:65.4,h:14.5} }),
+   { sheets:P5S(), xlSelect:{sheet:'Slide 4', obj:'Table 4'} }),
+xlPick('Bước 3. Nháy chọn mở rộng lệnh Xóa (Delete ▼) & chọn lệnh "xóa cột".','Table Layout',{
+      midImage:'images/PSub_mrDeletetable.png', stage1Label:'Delete', stage2Label:'Delete Columns', menuWidth:'',
+      hotspots:[
+        {x:0, y:0,  w:139, h:26, label:''},
+        {x:0, y:25, w:139, h:29, label:''},
+        {x:0, y:50, w:139, h:25, label:''}
+      ],
+      correctIndex:0 },
+   { img:'images/PToolstable_buoc3_Layout1.png', imgResult:'images/PToolstable_buoc3_Layout1_Deletecolumns_da.png', hotspot:{x:97,y:46,w:56.4,h:74},
+     xlApply:function(X){ X.setObject('Slide 4','Table 4',{data:P5Table('noRank')}); },
+     popupAnswer:{ xlVerify:[ {sheet:'Slide 4', obj:{name:'Table 4', data:P5Table('noRank')}} ] } }),
+xlData(xlTab('Bước 4. Tiếp tục, nháy chọn dòng chuẩn cần chèn thêm dòng & chọn "Tools" cần thao tác. (Ghi chú. minh họa dòng mới chèn nằm trên dòng được chọn)','Table Layout',{
+      img:'images/PToolstable_buoc2.png', imgResult:'images/PToolstable_buoc2_Layout_da.png', hotspot:{x:603,y:16.9,w:67.1,h:13.6} }),
+   { xlSelect:{sheet:'Slide 4', obj:'Table 4'} }),
+xlCmd('Bước 5. Nháy chọn lệnh Chèn dòng phía trên (Insert Below) (Ghi chú. chèn 2 dòng nháy chọn 2 lần).','Table Layout','Insert Below (lần 1)',{
+      img:'images/PToolstable_buoc3_Layout1.png', imgResult:'images/PToolstable_buoc3_Layout1_Insertabove_da.png', hotspot:{x:151.8,y:29.6,w:62.9,h:49.1},
+      xlApply:function(X){ X.setObject('Slide 4','Table 4',{data:P5Table('oneBlank')}); },
+      popupAnswer:{ xlVerify:[ {sheet:'Slide 4', obj:{name:'Table 4', data:P5Table('oneBlank')}} ] } }),
+xlCmd('Bước 6. Nháy chọn lệnh Chèn dòng phía trên lần 2 (Insert Below).','Table Layout','Insert Below (lần 2)',{
+      img:'images/PToolstable_buoc3_Layout1.png', imgResult:'images/PToolstable_buoc3_Layout1_Insertabove_da.png', imgFinal:'images/PFinal_P5_C3.png', hotspot:{x:151.8,y:29.6,w:62.9,h:49.1},
+      xlApply:function(X){ X.setObject('Slide 4','Table 4',{data:P5Table('twoBlank')}); },
+      popupAnswer:{ xlVerify:[ {sheet:'Slide 4', obj:{name:'Table 4', data:P5Table('twoBlank')}} ] } })
+]),
+
+- Project 5, câu 5, bước 5 sau khi nhập văn bản xong, hãy bỏ "nút ok" của Smartart thay bằng "Nháy bất kì chỗ trống hoặc Close hoặc mũi tên" như popwerpoint thật
+xlQ('5. On the last slide, add a "<b>pyramid list</b>" <u>SmartArts</u>. Enter the text from <u>top to bottom</u> <b>"BT SPORT EUROPE HD", "BT SPORT 1 HD", "BT SPORT 2 HD" and "ESPN BT HD"</b>. Apply <b>Cartoon</b> <u>style</u>.',
+'5. Trên Slide cuối, chèn SmartArt dạng Pyramid List. Nhập từ trên xuống: "BT SPORT EUROPE HD", "BT SPORT 1 HD", "BT SPORT 2 HD", "ESPN BT HD". Áp dụng kiểu Cartoon.',1,[
+xlData(xlTab('Bước 2. Nháy chọn slide cần chèn sơ đồ & chọn "Thẻ" cần thao tác.','Insert',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PInsert_buoc2_da.png', hotspot:{x:95.6,y:23.9,w:51.8,h:18.7} }),
+   { sheets:P5S(), xlSelect:{sheet:'Slide 8', range:'8'} }),
+xlCmd('Bước 3. Nháy chọn lệnh Sơ đồ (SmartArt).','Insert','SmartArt',{
+      img:'images/PInsert1_buoc3.png', imgResult:'images/PInsert1_buoc3_Smartart_da.png', hotspot:{x:384,y:37.9,w:55.6,h:39.2} }),
+xlPick('Bước 4. Nháy chọn "Tên sơ đồ ▼" & chọn "Kiểu sơ đồ" cần chèn.','Insert',{
+      midImage:'images/PInsertSub_SmartArt_Pyramid.png', stage1Label:'SmartArt: Pyramid', stage2Label:'Pyramid List', menuWidth:'',
+      hotspots:[
+        {x:6,   y:9, w:60, h:60, label:'Basic Pyramid'},
+        {x:78,  y:9, w:60, h:60, label:'Inverted Pyramid'},
+        {x:153, y:9, w:60, h:60, label:'Pyramid List'},
+        {x:224, y:9, w:60, h:60, label:'Segmented Pyramid'}
+      ],
+      correctIndex:2 },
+   { img:'images/PInsert1_buoc4_Smartart_Pyramid.png', imgResult:'images/P5_Q5_b4_pyr_res.png', hotspot:{x:442,y:226,w:146,h:29},
+     xlApply:function(X){ X.addObject('Slide 8',{name:'SmartArt 8', type:'text', smartArt:'Pyramid List', x:240, y:150, w:480, h:300, text:'', style:{fill:'#DEEBF7', size:22, align:'center', valign:'middle'}}); },
+     popupAnswer:{ xlVerify:[ {sheet:'Slide 8', obj:{name:'SmartArt 8', smartArt:'Pyramid List'}} ] } }),
+{ text:'Bước 5. Nhập văn bản theo yêu cầu & chọn xác nhận (vị trí từ trên xuống dưới, trường hợp thêm dòng nhấn phím Enter).',
+  popupType:'smartart-text',
+  imgResult:'images/P5_Q5_b5_res.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ X.setObject('Slide 8','SmartArt 8',{text:'BT SPORT EUROPE HD\nBT SPORT 1 HD\nBT SPORT 2 HD\nESPN BT HD'}); },
+  popupAnswer:{ ans:['BT SPORT EUROPE HD','BT SPORT 1 HD','BT SPORT 2 HD','ESPN BT HD'],
+    xlVerify:[ {sheet:'Slide 8', obj:{name:'SmartArt 8', text:'BT SPORT EUROPE HD\nBT SPORT 1 HD\nBT SPORT 2 HD\nESPN BT HD'}} ] } },
+xlPick('Bước 6. Trên "Tools" SmartArt Design, nháy chọn mở rộng mũi tên "Kiểu SmartArt" & chọn "Kiểu" theo yêu cầu.','SmartArt Design',{
+      midImage:'images/PToolssmartartSub_Style_Pyramid.png', stage1Label:'SmartArt Styles', stage2Label:'Cartoon', menuWidth:'',
+      hotspots:[
+        {x:8,   y:106, w:60, h:50, label:'Polished'},
+        {x:79,  y:106, w:60, h:50, label:'Inset'},
+        {x:150, y:106, w:60, h:50, label:'Cartoon'},
+        {x:223, y:106, w:60, h:50, label:'Powder'},
+        {x:296, y:106, w:60, h:50, label:'Brick Scene'},
+        {x:367, y:106, w:60, h:50, label:'Flat Scene'},
+        {x:9, y:162, w:60, h:50, label:'Metallic Scene'}
+      ],
+      correctIndex:2 },
+   { img:'images/PToolssmartart_buoc3_Design2.png', imgResult:'images/P5_Q5_b4_res.png', imgFinal:'images/PFinal_P5_C5.png', hotspot:{x:522,y:55,w:26,h:64},
+     xlApply:function(X){ X.setObject('Slide 8','SmartArt 8',{smartStyle:'Cartoon'}); },
+     popupAnswer:{ xlVerify:[ {sheet:'Slide 8', obj:{name:'SmartArt 8', smartArt:'Pyramid List', smartStyle:'Cartoon'}} ] } })
+]),
+
+- Project 5, câu 7, bước 3 chưa liên kết được popup
+xlQ('7. Configure the <u>video</u> on slide 6 to <u>start</u> at "<b>00:01.200</b>" and <u>end</u> at "<b>00:05.8000</b>".',
+'7. Cấu hình video trên Slide 6 bắt đầu tại "00:01.200" và kết thúc tại "00:05.800".',1,[
+xlData(xlTab('Bước 2. Trên Slide 6, nháy chọn Video cần thiết lập thời gian & mở "Tools" cần thao tác.','Playback',{
+img:'images/PToolsvideo_buoc2.png', imgResult:'images/PToolsvideo_buoc2_Playback_da.png', hotspot:{x:613,y:17.8,w:57.6,h:16.2} }),
+   { sheets:P5S(), xlSelect:{sheet:'Slide 6', obj:'Video 6'} }),
+{ text:'Bước 3. Nháy chọn lệnh "Trim Video" thiết lập thời gian theo yêu cầu & chọn xác nhận.',
+  popupType:'ppt-trim-video',
+  img:'images/PToolsvideo_buoc3_Playback.png', imgResult:'images/P5_Q7_b3_res.png', imgFinal:'images/PFinal_P5_C7.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ X.setObject('Slide 6','Video 6',{trimStart:'00:01.200', trimEnd:'00:05.800'}); },
+  popupAnswer:{ start:'00:01.200', end:'00:05.800', duration:'00:08.000',
+    xlVerify:[ {sheet:'Slide 6', obj:{name:'Video 6', trimStart:'00:01.200', trimEnd:'00:05.800'}} ] } }
+]),
+
+- Project 6, câu 1, bước 4 chưa liên kết được popup
+xlQ('1. On slide 6, <u>Crop the video</u> so that the area shown is <b>2" (5.08 cm)</b> from the <u>left margin</u> and also crop the <u>width</u> to <b>3.5" (8.89 cm)</b>.',
+'1. Trên Slide 6, cắt (Crop) video sao cho vùng hiển thị cách lề trái 2" (5.08 cm) và chiều rộng là 3.5" (8.89 cm).',1,[
+xlData(xlTab('Bước 2. Trên Slide 6, chọn Video cần cắt & chọn "Tools" cần thao tác.','Video Format',{
+img:'images/PToolsvideo_buoc2.png', imgResult:'images/PToolsvideo_buoc2_Format_da.png', hotspot:{x:541.5,y:16.9,w:70.6,h:18.7} }),
+   { sheets:P6S(), xlSelect:{sheet:'Slide 6', obj:'Video 6'} }),
+xlCmd('Bước 3. Nháy chọn mở rộng box Kích thước (Size ▼) & tùy chỉnh "Kích thước" theo yêu cầu.','Video Format','Size',{
+img:'images/PToolsvideo_buoc3_Format2.png', imgResult:'images/PToolsvideo_buoc3_Format2_Boxsize_da.png', hotspot:{x:477.8,y:103,w:28.7,h:20.6} }),
+{ text:'Bước 4. Trên hộp thoại "Kích thước Size", Thiết lập kích thước theo yêu cầu & chọn xác nhận.',
+  popupType:'ppt-format-video',
+  img:'images/PToolsvideo_buoc3_Format2.png', imgResult:'images/P6_Q1_b3_res.png', imgFinal:'images/P6_Q1_final.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ slide:'Slide 6', objName:'Video 6', cropWidth:3.5, cropOffsetX:2,
+    xlVerify:[ {sheet:'Slide 6', obj:{name:'Video 6', cropWidth:3.5, cropOffsetX:2}} ] } }
+]),
+
+- Project 6, câu 3, bước 6 chưa liên kết được popup
+xlQ('3. Add a Media <u>placeholder</u> to the <b>Media layout</b>, <u>Positon</u> it beneath the title placeholder. <b>Align the left and right margins</b> to the margins of <b>title placeholder</b>.',
+'3. Thêm Media placeholder vào layout "Media", đặt bên dưới Title placeholder và căn thẳng lề trái, lề phải với Title placeholder.',2,[
+xlData(xlTab('Bước 2. Nháy chọn "Thẻ" cần tạo mẫu "Trình giữ chỗ Media".','View',{
+      img:'images/PHome1_buoc3.png', imgResult:'images/PView1_buoc2_da.png', hotspot:{x:586.3,y:17.8,w:48.5,h:16.2} }),
+   { sheets:P6S() }),
+xlCmd('Bước 3. Nháy chọn lệnh Trang chính (Slide Master).','View','Slide Master',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PView1_buoc3_Master_da.png', hotspot:{x:252.8,y:41.7,w:58,h:64.7},
+      xlApply:function(X){ X.setMasterView(true); },
+      popupAnswer:{ xlVerify:[ {masterView:true} ] } }),
+xlCmd('Bước 4. Trên "Thẻ" Slide Master, nháy chọn lệnh Chèn bố cục (Insert Layout).','Slide Master','Insert Layout',{
+      img:'images/PView1_buoc4_Master.png', imgResult:'images/PView1_buoc4_Master_Insertlayout_da.png', hotspot:{x:47.2,y:30.5,w:37.8,h:37.9},
+      xlApply:function(X){ X.addLayout('Media'); },
+      popupAnswer:{ xlVerify:[ {layoutExists:'Media'} ] } }),
+xlPick('Bước 5. Nháy chọn mở rộng lệnh Chèn trình giữ chỗ (Insert Placeholder ▼) & chọn lệnh "Media".','Slide Master',{
+      midImage:'images/PViewSub_mrPlaceholder.png', stage1Label:'Insert Placeholder', stage2Label:'Media', menuWidth:'',
+      hotspots:[
+        {x:0, y:2,   w:133, h:34, label:''},
+        {x:0, y:45,   w:133, h:30, label:''},
+        {x:0, y:80,   w:133, h:33, label:''},
+        {x:0, y:117,   w:133, h:34, label:''},
+        {x:0, y:156,   w:133, h:33, label:''},
+        {x:0, y:194,   w:133, h:33, label:''},
+        {x:0, y:231,   w:133, h:34, label:''},
+        {x:0, y:273,   w:131, h:33, label:''}
+      ],
+      correctIndex:6 },
+   { img:'images/PView1_buoc4_Master.png', imgResult:'images/PView1_buoc4_Master_Insertlayout_da.png', hotspot:{x:186,y:48,w:61,h:63} }),
+{ text:'Bước 6. Trên hộp thoại mới, vẽ trình giữ chỗ theo yêu cầu.',
+  popupType:'ppt-draw-media',
+  imgResult:'images/PView1_buoc4_Master.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ layoutName:'Media', align:'both',
+    xlVerify:[ {layoutDef:{name:'Media', has:[{kind:'media'}]}} ] } },
+xlCmd('Bước 7. Nháy chọn lệnh Đóng trang chính (Close Master View)','Slide Master','Close Master View',{
+      img:'images/PView1_buoc4_Master.png', imgResult:'images/PView1_buoc4_Master_Close_da.png', imgFinal:'images/P6_Q3_final.png', hotspot:{x:480,y:40,w:120,h:50},
+      xlApply:function(X){ X.setMasterView(false); },
+      popupAnswer:{ xlVerify:[ {masterView:false}, {layoutDef:{name:'Media', has:[{kind:'media'}]}} ] } })
+]),
+
+- Project 6, câu 6, bước 4 chưa liên kết popup - chọn trang đầu tiên của Slidemaster
+xlQ('6. Modify the <b>bullet</b> <u>style</u> of the <b>First level</b> in body <u>Slide Master</u> by using the "<b>Options.jpg</b>" located in the <b>De Thi 4</b> <u>folder</u>.',
+'6. Thay đổi kiểu dấu đầu dòng (Bullet) cấp 1 trong phần thân Slide Master bằng ảnh "Options.jpg" trong thư mục De Thi 4.',2,[
+xlData(xlTab('Bước 2. Nháy chọn "Thẻ" cần thay đổi kiểu hoa thị đầu dòng trên trang chính.','View',{
+       img:'images/PHome1_buoc3.png', imgResult:'images/Pview_buoc2_da.png', hotspot:{x:585.5,y:18.6,w:47.6,h:15.3} }),
+   { sheets:P6S() }),
+xlCmd('Bước 3. Nháy chọn lệnh Trang chính (Slide Master).','View','Slide Master',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PView1_buoc3_Master_da.png', hotspot:{x:252,y:42.6,w:57.1,h:63.8},
+      xlApply:function(X){ X.setMasterView(true); },
+      popupAnswer:{ xlVerify:[ {masterView:true} ] } }),
+{ text:'Bước 4. Trên "Thẻ" trang chính, Tại ngăn bên trái chọn trang đầu tiên và tại khung nội dung bên phải chọn dòng đầu tiên (hoặc tất cả).',
+  popupType:'ppt-master-select',
+  img:'images/PView1_buoc3.png', imgResult:'images/P6_Q6_b4_sel_res.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ leftSelect:'Slide Master', rightAccept:['level1','all'] } },
+xlTab('Bước 5. Tiếp tục, nháy chọn "Thẻ" cần chèn kiểu đầu dòng.','Home',{
+      img:'images/PView1_buoc4_Master.png', imgResult:'images/PView1_buoc5_Master_tabHome_da.png', hotspot:{x:100,y:4,w:90,h:24} }),
+xlPick('Bước 6. Nháy chọn mở rộng icon "Bullets ▼" & chọn lệnh "Bullet and Numbering".','Home',{
+      midImage:'images/PHomeSub_mrBullet.png', stage1Label:'Bullets', stage2Label:'Bullets and Numbering...', menuWidth:'',
+      hotspots:[
+        {x:0,  y:0,   w:50,  h:50, label:''},
+        {x:50, y:0,   w:50,  h:50, label:''},
+        {x:0,  y:120, w:180, h:30, label:''}
+      ],
+      correctIndex:2 },
+   { img:'images/PView1_buoc6_Master_tabHome_Bullets.png', imgResult:'images/P6_Q6_b3_res.png', hotspot:{x:240,y:40,w:120,h:50} }),
+{ text:'Bước 7. Thiết lập tìm ảnh theo yêu cầu.',
+  popupType:'file-open',
+  img:'images/PView1_buoc6_Master_tabHome_Buulets.png', imgResult:'images/P6_Q6_b2_res.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ X.setProp('MasterBullet','Options.jpg'); },
+  popupAnswer:{ btnLabel:'Insert', popupTitle:'Insert Pictures',
+    browseFiles:[ {name:'Options.jpg', folder:'De Thi 4'}, {name:'Bullet.jpg', folder:'De Thi 4'}, {name:'Options.jpg', folder:'Desktop'}, {name:'Photo.jpg', folder:'Documents'} ],
+    correctFile:'Options.jpg', correctFolder:'De Thi 4',
+    xlVerify:[ {prop:{MasterBullet:'Options.jpg'}} ] } },
+xlTab('Bước 8. Quay lại tab Trang chính (Slide Master).','Slide Master',{
+img:'images/PView1_buoc6_Master_tabHome_Bullets.png', imgResult:'images/PView1_buoc7_Master_tabHome_tabMaster_da.png',hotspot:{x:720,y:4,w:90,h:24} }),
+xlCmd('Bước 9. Nháy chọn lệnh Đóng trang chính (Close Master View).','Slide Master','Close Master View',{
+      img:'images/PView1_buoc4_Master.png', imgResult:'images/PView1_buoc4_Master_Close_da.png',imgFinal:'images/P6_Q6_final.png', hotspot:{x:480,y:40,w:120,h:50},
+      xlApply:function(X){ X.setMasterView(false); },
+      popupAnswer:{ xlVerify:[ {masterView:false}, {prop:{MasterBullet:'Options.jpg'}} ] } })
+]),
+
+- Project 6, câu 7, chưa thiết kế popup thuộc tính nâng cao của thẻ "Summary"
+xlQ('7. Add "Online" to the file <u>property</u> <b>Categories</b>.',
+'7. Thêm "Online" vào thuộc tính Categories của tệp.',2,[
+xlPick('Bước 2. Nháy chọn "Thẻ" cần thêm thuộc tính & chọn mục Thông tin (Info).','File',{
+      midImage:'images/PFilesub_mrPrint.png', stage1Label:'File', stage2Label:'Info', menuWidth:'',
+      hotspots:[
+        {x:1, y:72, w:106, h:30, label:''},
+        {x:1, y:109, w:106, h:28, label:''},
+        {x:0, y:177, w:107, h:28, label:''}
+      ],
+      correctIndex:1 },
+   { img:'images/PHome1_buoc3.png', imgResult:'images/PFile_meFile.png', hotspot:{x:0,y:28,w:45,h:22},
+     popupAnswer:{ sheets:P6S() } }),
+xlCmd('Bước 3. Nháy chọn mở rộng thuộc tính nâng cao & nhập văn bản "Online" vào ô Categories.','File','Categories: Online',{
+      img:'images/PFile_buoc3_Properties.png', imgResult:'images/P6_Q7_b3_res.png', imgFinal:'images/P6_Q7_final.png', hotspot:{x:436.6,y:388.2,w:167.8,h:31},
+      xlApply:function(X){ X.setProp('Categories','Online'); },
+      popupAnswer:{ xlVerify:[ {prop:{Categories:'Online'}} ] } })
+])
+],
+
+- Project 7, câu 1, chưa nhấn Delete trên bàn phím được
+xlQ('1. <u>Delete</u> Slide 10.',
+'1. Xóa Slide 10.',2,[
+xlData(xlTab('Bước 2. Nháy chọn "Thẻ" cần xóa slide.','Home',{
+      img:'images/PHome1_buoc3.png', imgResult:'images/PView_buoc2_da.png', hotspot:{x:585.3,y:17.8,w:52.9,h:17} }),
+   { sheets:P7S() }),
+xlCmd('Bước 3. Nháy chọn lệnh "Slide Sorter".','Home','Delete Slide',{
+      img:'images/PView1_buoc3.png', imgResult:'images/P7_Q1_b3_res.png', imgFinal:'images/PFinal_P7_C1.png', hotspot:{x:103.2,y:41.6,w:50.8,h:63.4} }),
+xlCmd('Bước 4. Nháy chọn Slide cần xóa & Nhấn phím Delete để xóa .','Home','Delete Slide',{
+      img:'images/PView1_buoc3.png', imgResult:'images/P7_Q1_b3_res.png', imgFinal:'images/PFinal_P7_C1.png', hotspot:{x:103.2,y:41.6,w:50.8,h:63.4},
+      xlApply:function(X){ X.deleteSlide('Slide 10'); },
+      popupAnswer:{ xlVerify:[ {slideAbsent:'Slide 10'}, {slideCount:9} ] } })
+]),
+ 
+- Project 7, câu 5, bước 4 chưa liên kết với popup
+xlQ('5. <u>Insert</u> the <b>comment "Update"</b> on the Table on slide 6.',
+'5. Chèn bình luận "Update" vào bảng (Table) trên Slide 6.',1,[
+xlData(xlTab('Bước 2. Trên Slide 6, nháy chọn bảng (vị trí bất kì) cần ghi chú & chọn "Thẻ" cần thao tác.','Review',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PReview_buoc2.png', hotspot:{x:530.8,y:22.1,w:57,h:19.5} }),
+   { sheets:P7S(), xlSelect:{sheet:'Slide 6', obj:'Table 6'} }),
+xlCmd('Bước 3. Nháy chọn lệnh Ghi chú mới (New Comment).','Home','New Comment',{
+img:'images/PReview1_buoc3.png', imgResult:'images/PReview1_buoc3_Comment_da.png', hotspot:{x:328.9,y:42,w:69.1,h:56.8} }),
+{ text:'Bước 4. Nhập ghi chú theo yêu cầu & nhấn Enter.',
+  popupType:'ppt-comment',
+  img:'images/PReview1_buoc3.png', imgResult:'images/P7_Q5_b3_res.png', imgFinal:'images/PFinal_P7_C5.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ text:'Update', xlVerify:[ {prop:{'Comment:Slide 6!Table 6':'Update'}} ] } }
+]),
+
+- Project 7, câu 6, bước 4 chưa liên kết với popup được
+xlQ('6. Add a <u>footer</u> containing the text "<b>EIM</b>" on slide 9 only.',
+'6. Thêm chân trang (Footer) chứa nội dung "EIM" chỉ cho riêng Slide 9.',1,[
+xlData(xlTab('Bước 2. Nháy chọn Slide cần thêm Footer & chọn "Thẻ" cần thao tác.','Insert',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PInsert_buoc2_da.png', hotspot:{x:95.6,y:23.9,w:51.8,h:18.7} }),
+   { sheets:P7S(), xlSelect:{sheet:'Slide 9', range:'9'} }),
+xlCmd('Bước 3. Nháy chọn lệnh "Header & Footer"','Insert','Header & Footer',{
+      img:'images/PInsert2_buoc3.png', imgResult:'images/P7_Q6_b3_hf_res.png', hotspot:{x:57.8,y:46,w:66.7,h:81.2} }),
+{ text:'Bước 4. Trên hộp thoại "Header & Footer", thiết lập theo yêu cầu & chọn xác nhận.',
+  popupType:'ppt-header-footer',
+  img:'images/PInsert2_buoc3.png', imgResult:'images/P7_Q6_b3_res.png', imgFinal:'images/PFinal_P7_C6.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){
+    X.setProp('Footer:Slide 9','EIM');
+    X.addObject('Slide 9',{name:'Footer 9', type:'text', x:330, y:490, w:300, h:36, text:'EIM', style:{size:14, align:'center', color:'#7f7f7f'}}); },
+  popupAnswer:{ tab:'Slide', footerOn:true, footer:'EIM', button:'Apply',
+    xlVerify:[ {prop:{'Footer:Slide 9':'EIM'}}, {sheet:'Slide 9', obj:{name:'Footer 9', text:'EIM'}}, {sheet:'Slide 8', objAbsent:'Footer 8'} ] } }
+]),
+
+- Project 7, câu 7, bước 6 chưa liên kết popup
+xlQ('7. On slide 8, <u>insert</u> the <b>video "Sample.mp4"</b> located in <b>De Thi 4</b> <u>folder</u>. <u>Position</u> the videos 3" (7.62cm) from the <b>top left</b> corner, <b>vertically and horizontally</b>.',
+'7. Trên Slide 8, chèn video "Sample.mp4" trong thư mục De Thi 4. Đặt vị trí video cách góc trên bên trái 3" (7.62 cm) theo cả chiều ngang và dọc.',1,[
+xlData(xlTab('Bước 2. Trên Slide 8, Nháy chọn "Thẻ" cần chèn Video.','Insert',{
+      img:'images/PView1_buoc3.png', imgResult:'images/PInsert_buoc2_da.png', hotspot:{x:95.6,y:23.9,w:51.8,h:18.7} }),
+   { sheets:P7S(), xlSelect:{sheet:'Slide 8', range:'8'} }),
+xlCmd('Bước 3. Nháy chọn mở rộng lệnh "Video ▼" & chọn lệnh "This Device".','Insert','Insert Video',{
+      img:'images/PInsert2_buoc3.png', imgResult:'images/PInsert2_buoc3_mrVideo_da.png', hotspot:{x:482.8,y:47.8,w:65.8,h:72.5} }),
+{ text:'Bước 4. Trên hộp thoại Insert Video, nháy chọn tìm File cần chèn & chọn xác nhận.',
+  popupType:'file-open',
+  imgResult:'images/PInsert2_buoc3.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ X.addObject('Slide 8',{name:'Video 8', type:'shape', shape:'rect', x:100, y:140, w:460, h:290, text:'▶  Sample.mp4', style:{fill:'#222222', color:'#ffffff', size:28, align:'center', valign:'middle'}}); },
+  popupAnswer:{ btnLabel:'Insert', popupTitle:'Insert Video',
+    browseFiles:[ {name:'Sample.mp4', folder:'De Thi 4'}, {name:'Clip.mp4', folder:'De Thi 4'}, {name:'Sample.mp4', folder:'Desktop'}, {name:'Movie.mp4', folder:'Documents'} ],
+    correctFile:'Sample.mp4', correctFolder:'De Thi 4',
+    xlVerify:[ {sheet:'Slide 8', obj:{name:'Video 8', type:'shape'}} ] } },
+xlCmd('Bước 5. Trên Tools định dạng Video, nháy chọn mở rộng box Kích thước (Size ▼).','Video Format','Size',{
+      img:'images/PToolsvideo_buoc3_Format2.png', imgResult:'images/PToolsvideo_buoc3_Format2_Boxsize_da.png', hotspot:{x:473.5,y:100.4,w:35.6,h:22.3} }),
+{ text:'Bước 6. Tại ngăn bên phải, mục size & Position thiết lập vị trí theo yêu cầu & chọn xác nhận.',
+  popupType:'ppt-format-video',
+  img:'images/PToolsvideo_buoc3_Format2.png', imgResult:'images/P7_Q7_b4_res.png', imgFinal:'images/PFinal_P7_C7.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ slide:'Slide 8', objName:'Video 8', posH:3, posV:3, posFrom:'Top Left Corner',
+    xlVerify:[ {sheet:'Slide 8', obj:{name:'Video 8', posH:3, posV:3}} ] } }
+]),
+
+- Project 8, câu 1, bước 4 chưa liên kết popup
+xlQ('1. Configure the <u>show type</u> as <b>Browsed by an individual</b> and <u>Advance slides</u> <b>Manually</b>.',
+'1. Cấu hình kiểu trình chiếu là <b>Browsed by an individual</b> và chuyển Slide <b>Manually</b>.',2,[
+xlData(xlTab('Bước 2. Nháy chọn "Thẻ" cần thiết lập kiểu trình chiếu.','Home',{
+  img:'images/PView1_buoc3.png', imgResult:'images/PSlideshow_buoc2_da.png', hotspot:{x:397.7,y:21.2,w:76.6,h:21.4} }),{sheets:P8S()}),
+xlCmd('Bước 3. Nháy chọn lệnh Thiết lập hiển thị trang (Set Up Slide Show).','Home','Set Up Slide Show',{
+  img:'images/PSlideshow_buoc3.png', imgResult:'images/PSlideshow_buoc3_Setup_da.png', hotspot:{x:183,y:36,w:63.2,h:44.1} }),
+{ text:'Bước 4. Trên hộp thoại "Set Up Show", thiết lập tùy chọn theo yêu cầu & chọn xác nhận.',
+  popupType:'ppt-setup-show', imgResult:'images/PSlideshow_buoc3_Setup_da.png', imgFinal:'images/PFinal_P8_C1.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ showType:'Browsed by an individual (window)', advance:'Manually' } }
+]),
+
+- Project 8, câu 4, các vòng tròn trên slide 4 yêu cầu theo vòng tròn để thể hiện xếp trồng nhau, hiện tại xếp theo hàng ngang không thể hiện 4 hình trồng lên nhau.
+xlQ('4. On slide 4, <b>change the circle</b> so that they overlap in the following order (<u>from Bring to Front</u>): Pop, Rock, Rap, Blues (Ghi nhớ. chỉ quan sát hình tròn cần sắp xếp, bài thi cho phép chuyển <u>lần lượt từng bậc</u> hoặc <u>1 lần</u> cho tất cả các bậc).',
+'4. Trên Slide 4, sắp xếp thứ tự chồng lấn của các hình tròn từ dưới lên trên (Bring to Front): Pop, Rock, Rap, Blues.',1,[
+xlData(xlTab('Bước 2. Trên chọn Slide 4, nháy chọn "Tools" cần sắp xếp các vòng tròn.','Home',{
+  img:'images/PToolsshape_buoc2.png', imgResult:'images/PToolsshape_buoc2_da.png', hotspot:{x:590,y:15.2,w:80.1,h:20.5} }),
+  {sheets:P8S(), xlSelect:{sheet:'Slide 4'}}),
+xlPick('Bước 3. Nháy chọn vòng tròn cần sắp xếp, chọn mở rộng lệnh Sắp xếp (Arrange ▼) & chọn lệnh "sắp xếp" theo yêu cầu.','Home',{
+  midImage:'images/PHomeSub_mrArrange.png',
+  stage1Label:'Arrange',
+  stage2Label:'Order: Pop -> Blues',
+  menuWidth:'',
+  hotspots:[
+    {x:0, y:24,  w:145, h:25, label:'lên lần lượt'},
+    {x:0, y:48,  w:145, h:25, label:'lên trên tất cả'},
+    {x:0, y:72,  w:145, h:25, label:''},
+    {x:0, y:96,  w:145, h:25, label:''}
+  ],
+  correctIndex:0
+},{
+  img:'images/PToolsshape2_buoc3.png',
+  imgResult:'images/PToolsshape2_buoc4_mrForward_da.png',
+  imgFinal:'images/PFinal_P8_C4.png',
+  hotspot:{x:358,y:53,w:128,h:28},
+  xlApply:P8Reorder(['Pop','Rock','Rap','Blues']),
+  popupAnswer:{ xlVerify:[ {sheet:'Slide 4', order:['Title 1','Pop','Rock','Rap','Blues']} ] }
+})
+]),
+
+- Project 8, câu 5, bước 3 không liên kết được popup
+xlQ('5. On slide 2, add the <u>footer</u> "<b>Music by Frank Miller</b>".',
+'5. Trên Slide 2, thêm chân trang (Footer) "Music by Frank Miller".',1,[
+xlData(xlTab('Bước 2. Trên Slide 2, Nháy chọn "Thẻ" cần thêm Footer.','Insert',{
+  img:'images/PView1_buoc3.png', imgResult:'images/PInsert_buoc2.png', hotspot:{x:95.6,y:23.9,w:51.8,h:18.7} }),
+  {sheets:P8S(), xlSelect:{sheet:'Slide 2', range:'2'}}),
+xlCmd('Bước 3. Nháy chọn lệnh "Header & Footer"','Insert','Header & Footer',{
+  img:'images/PInsert2_buoc3.png', imgResult:'images/PInsert2_buoc3_Header_da.png', hotspot:{x:56.1,y:46,w:68.1,h:78.6} }),
+{ text:'Bước 4. Trên hộp thoại Header & Footer, Thiết lập theo yêu cầu & chọn đúng xác nhận',
+  popupType:'ppt-header-footer', imgResult:'images/PInsert2_buoc4_Header_Footer_da.png', imgFinal:'images/PFinal_P8_C5.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ footer:'Music by Frank Miller', footerOn:true, applyTo:'slide',
+    xlVerify:[ {sheet:'Slide 2', obj:{name:'Footer Placeholder', text:'Music by Frank Miller'}} ] } }
+]),
+
+- Project 8, câu 6, popup hiển thị thiếu tùy chọn "nhóm Editing", chỉ có nhóm Audio/Video option
+xlQ('6. On slide 2, set the playback options so that the <b>audio clip</b> <u>fades in</u> for half a second when the user clicks the audio icon and continues to play when the presenter advances to another slide.',
+'6. Trên Slide 2, thiết lập file âm thanh mờ dần vào (Fade In) 0.5 giây khi nhấp vào biểu tượng và tiếp tục phát qua các Slide khác.',1,[
+xlData(xlTab('Bước 2. Trên Slide 2, nháy chọn biểu tượng Audio cần thiết lập & chọn "Tools" cần thao tác.','Home',{
+  img:'images/PToolsaudio_buoc2.png', imgResult:'images/PToolsaudio_buoc2_Playback_da.png', hotspot:{x:613.1,y:17,w:56.7,h:13.5} }),
+  {sheets:P8S(), xlSelect:{sheet:'Slide 2', obj:'Audio 2'}}),
+{ text:'Bước 3. Thiết lập các tùy chọn theo yêu cầu.',
+  popupType:'ppt-audio-option', img:'images/PToolsaudio_buoc3_Playback.png', imgResult:'images/PToolsaudio_buoc4_Playback_Option_da.png', imgFinal:'images/PFinal_P8_C6.png', hotspot:{x:0,y:0,w:10,h:10},
+  popupAnswer:{ fadeIn:0.5, playAcrossSlides:true, start:'On Click',
+    xlVerify:[ {sheet:'Slide 2', obj:{name:'Audio 2', fadeIn:0.5, playAcrossSlides:true}} ] } }
+]),
+
+- Project 8, câu 8, data đầu vào slide 1 chưa cho sơ đồ
+xlQ('8. Change the <u>colors</u> on the <b>SmartArt graphic</b> on slide 1 to <b>Colorful Range Accent Colors 4 to 5</b>.',
+'8. Đổi màu đồ họa SmartArt trên Slide 1 thành "Colorful Range - Accent Colors 4 to 5".',1,[
+xlData(xlTab('Bước 2. Trên Slide 1, nháy chọn sơ đồ cần thay đổi màu & chọn "Tools" cần thao tác.','Home',{
+  img:'images/PToolssmartart_buoc2.png', imgResult:'images/PToolssmartart_buoc2_Design_da.png', hotspot:{x:627,y:16,w:94.9,h:19.9} }),
+  {sheets:P8S(), xlSelect:{sheet:'Slide 1', obj:'SmartArt 2'}}),
+xlPick('Bước 3. Nháy chọn mở rộng lệnh Thay đổi màu (Change Colors ▼) & chọn "Màu" theo yêu cầu.','Home',{
+  midImage:'images/PToolssmartartSub_mrChangecolor_Smartart.png',
+  stage1Label:'Change Colors',
+  stage2Label:'Colorful Range - Accent Colors 4 to 5',
+  menuWidth:'',
+  hotspots:[
+    {x:0,   y:0, w:60, h:50, label:''},
+    {x:60,  y:0, w:60, h:50, label:''},
+    {x:120, y:0, w:60, h:50, label:''},
+    {x:180, y:0, w:60, h:50, label:''},
+    {x:240, y:0, w:60, h:50, label:''}
+  ],
+  correctIndex:3
+},{
+  img:'images/PToolssmartart_buoc3_Design2.png',
+  imgResult:'images/PToolssmartart_buoc4_Design2_Color_da.png',
+  imgFinal:'images/PFinal_P8_C8.png',
+  hotspot:{x:220,y:40,w:130,h:50},
+  xlApply:function(X){ X.setObject('Slide 1','SmartArt 2',{colors:'Colorful Range - Accent Colors 4 to 5'}); },
+  popupAnswer:{ xlVerify:[ {sheet:'Slide 1', obj:{name:'SmartArt 2', colors:'Colorful Range - Accent Colors 4 to 5'}} ] } })
+])
+],
+
+- Project 9, câu 3, bước 5 chưa liên kết popup
+xlQ('3. Create a <b>Line</b> <u>chart</u> on slide 9 using the figure provided in the table on the same slide. Use the “<b>years</b>” as the <u>Categories</u> and "<b>New Customers</b>" as the <u>Series</u>. Resizing the chart is optional.',
+'3. Tạo biểu đồ Line trên Slide 9 từ số liệu trong bảng cùng trang. Dùng "years" làm Categories và "New Customers" làm Series.',1,[
+xlData(xlTab('Bước 2. Trên Slide 9, Nháy chọn "Thẻ" cần chèn biểu đồ.','Insert',{
+  img:'images/PView1_buoc3.png', imgResult:'images/PInsert_buoc2_da.png', hotspot:{x:93.9,y:24.7,w:56.2,h:17.9} }),
+  {sheets:P9S(), xlSelect:{sheet:'Slide 9', range:'9'}}),
+xlCmd('Bước 3. Nháy chọn lệnh Biểu đồ (Chart)','Insert','Chart',{
+  img:'images/PInsert1_buoc3.png', imgResult:'images/PInsert1_buoc3_Chart_da.png', hotspot:{x:437.2,y:38.2,w:43.5,h:39.6} }),
+xlPick('Bước 4. Nháy chọn "Tên" biểu đồ & chọn "Kiểu" biểu đồ theo yêu cầu.','Insert',{
+  midImage:'images/PToolschartSub_mrStyle_Line.png',
+  stage1Label:'Line',
+  stage2Label:'Line',
+  menuWidth:'',
+  hotspots:[
+    {x:10,   y:12, w:57, h:57, label:'Line'},
+    {x:73,  y:12, w:45, h:58, label:'Stacked Line'},
+    {x:130,  y:13, w:43, h:57, label:'100% Stacked Line'},
+    {x:186,  y:13, w:44, h:57, label:'Line With Markers'},
+    {x:243,  y:13, w:45, h:57, label:'Stacked Line With Markers'},
+    {x:297,  y:14, w:45, h:56, label:'100% Stacked Line With Markers'},
+    {x:351, y:14, w:48, h:53, label:'3-D Line'}
+  ],
+  correctIndex:0
+},{
+  img:'images/PInsert1_buoc3_Link.png',
+  imgResult:'images/PInsert1_buoc3_Link_da.png',
+  hotspot:{x:214,y:174,w:118,h:26},
+  xlApply:function(X){ X.addObject('Slide 9',{name:'Chart 3',type:'chart',chartType:'Line',x:180,y:370,w:600,h:150}); },
+  popupAnswer:{ xlVerify:[ {sheet:'Slide 9', obj:{name:'Chart 3', type:'chart', chartType:'Line'}} ] }
+}),
+{ text:'Bước 5. Thiết lập nhập dữ liệu vào bảng Excel của biểu đồ theo yêu cầu & đóng cửa sổ Excel (nhập Cột A theo năm, cột B số liệu, dữ liệu dư xóa).',
+  popupType:'ppt-excel-link', img:'images/PInsert1_buoc3.png', imgResult:'images/PInsert1_buoc3.png', imgFinal:'images/PFinal_P9_C3.png', hotspot:{x:240,y:120,w:180,h:60},
+  xlApply:function(X){ X.setObject('Slide 9','Chart 3',{categories:['2019','2020','2021'], series:{'New Customers':[120,150,210]}}); },
+  popupAnswer:{ slide:'Slide 9', objName:'Chart 3',
+    data:[['','New Customers'],['2019','120'],['2020','150'],['2021','210']],
+    xlVerify:[ {sheet:'Slide 9', obj:{name:'Chart 3', categories:['2019','2020','2021']}} ] } }
+]),
+
+- Project 9, câu 6, bước 4 chưa liên kết popup
+xlQ('6. On slide 2, Change the <u>video</u> window so it is <b>90%</b> of its current size.',
+'6. Trên Slide 2, thay đổi kích thước khung video còn 90% so với kích thước hiện tại.',1,[
+xlData(xlTab('Bước 2. Trên Slide 2, Nháy chọn khung Video cần thay đổi kích thước & "Tools" cần thao tác.','Home',{
+  img:'images/PToolsvideo_buoc2.png', imgResult:'images/PToolsvideo_buoc2_Playback_da.png', hotspot:{x:613,y:17.8,w:57.6,h:16.2} }),
+  {sheets:P9S(), xlSelect:{sheet:'Slide 2', obj:'Video 2'}}),
+xlCmd('Bước 3. Nháy chọn mở rộng box kích thước (Size ▼).','Home','Size dialog launcher',{
+  img:'images/PToolsvideo_buoc3_Format2.png', imgResult:'images/PToolsvideo_buoc3_Format2_Boxsize_da.png', hotspot:{x:475.5,y:103.8,w:31.9,h:24} }),
+{ text:'Bước 4. Trên hộp thoại "Format Video", Thiết lập theo yêu cầu.',
+  popupType:'ppt-format-video', img:'images/P9_Q6_b3_res.png', imgResult:'images/P9_Q6_b3_res.png', imgFinal:'images/PFinal_P9_C6.png', hotspot:{x:0,y:0,w:10,h:10},
+  xlApply:function(X){ X.setObject('Slide 2','Video 2',{scale:90}); },
+  popupAnswer:{ slide:'Slide 2', objName:'Video 2', scale:90,
+    xlVerify:[ {sheet:'Slide 2', obj:{name:'Video 2', scale:90}} ] } }
+]),
+
+- Project 9, câu 8, bước 4 liên kết popup không đúng câu hỏi
+xlQ('8. Configure the <u>animation</u> on slide 3 so that the <b>image of the fish appears</b> on the page <b>before the text appear</b>.',
+'8. Cấu hình hiệu ứng trên Slide 3 sao cho hình ảnh con cá xuất hiện trước khi văn bản xuất hiện.',1,[
+xlData(xlTab('Bước 2. Trên Slide 3, nháy chọn hình ảnh áp dụng hiệu ứng & chọn "Thẻ" cần thao tác.','Home',{
+  img:'images/PView1_buoc3.png', imgResult:'images/PAnimations_buoc2_da.png', hotspot:{x:325.4,y:21.3,w:74.4,h:21.4} }),
+  {sheets:P9S(), xlSelect:{sheet:'Slide 3', obj:'Picture 3'}}),
+xlCmd('Bước 3. Nháy chọn lệnh Ngăn hiệu ứng (Animation Pane).','Home','Animation Pane',{
+  img:'images/PAnimations2_buoc3.png', imgResult:'images/PAnimations2_buoc3_Pane_da.png', hotspot:{x:90.7,y:48.6,w:161.8,h:28.3} }),
+{ text:'Bước 4. Tại ngăn bên phải, nháy chọn hiệu ứng hình ảnh (thứ tự thứ 2) & chọn nút "di chuyển lên trước/trên".',
+  popupType:'ppt-timing', img:'images/PAnimations2_buoc3.png', imgResult:'images/PAnimations2_buoc3.png', imgFinal:'images/PFinal_P9_C8.png', hotspot:{x:480,y:40,w:130,h:50},
+  xlApply:function(X){ X.setObject('Slide 3','Picture 3',{animOrder:1}); X.setObject('Slide 3','Content Placeholder 2',{animOrder:2}); },
+  popupAnswer:{ xlVerify:[ {sheet:'Slide 3', obj:{name:'Picture 3', animOrder:1}}, {sheet:'Slide 3', obj:{name:'Content Placeholder 2', animOrder:2}} ] } }
+]),
+
+- Project 9, câu 9, bước 4 chưa hiển thị popup trình giữ chỗ Body
+xlQ('9. Add a <b>Linear Down</b> <u>Gradient fill</u> to the <b>Body</b> <u>placeholder</u> of the Note Master.',
+'9. Thêm tô màu chuyển sắc Linear Down Gradient cho khung Body trong Notes Master.',2,[
+xlTab('Bước 2. Nháy chọn "Thẻ" cần hiển thị "Notes Master".','View',{
+  img:'images/PHome1_buoc3.png', imgResult:'images/PView_buoc2_da.png', hotspot:{x:583.7,y:17.8,w:51,h:16.2} }),
+xlCmd('Bước 3. Nháy chọn lệnh Ghi chú chính (Notes Master)','View','Notes Master',{
+  img:'images/PView1_buoc3.png', imgResult:'images/PView1_buoc3_Note_da.png', hotspot:{x:362.9,y:41.7,w:54.1,h:64.7} }),
+xlCmd('Bước 4. Trên tab "Note Master", nháy chọn khung "Body" (khung văn bản).','View','Body placeholder',{
+  img:'images/PView1_buoc4_Note_Shape.png', imgResult:'images/PView1_buoc4_Note_Shape.png', hotspot:{x:115,y:96.1,w:95.3,h:16.7} }),
+xlCmd('Bước 5. Nháy chọn "Tools" cần định dạng kiểu Shape.','View','Body placeholder',{
+  img:'images/PView1_buoc4_Note_Shape.png', imgResult:'images/PView1_buoc4_Note_Shape_da.png', hotspot:{x:397.3,y:20.1,w:89.3,h:17.6} }),
+xlCmd('Bước 6. Nháy chọn mở rộng lệnh Màu (Shape Fill)','View','Shape Fill',{
+  img:'images/PToolsshape1_buoc3.png', imgResult:'images/PToolsshape1_buoc3_Fill_da.png', hotspot:{x:534,y:40,w:137.2,h:23.1} }),
+xlPick('Bước 7. Tiếp tục, nháy chọn mở rộng "Gradient" & chọn "Màu" theo yêu cầu.','View',{
+  midImage:'images/PToolsshapeSub_mrFill_Gradient.png',
+  stage1Label:'Gradient',
+  stage2Label:'Linear Down',
+  menuWidth:'',
+  hotspots:[
+    {x:3,   y:22, w:40, h:42, label:'Linear Diagonal-Top Left'},
+    {x:47,   y:23, w:40, h:40, label:'Linear Down '},
+    {x:90,  y:23, w:42, h:40, label:'Linear Diagonal-Top Right'},
+    {x:3,  y:67, w:41, h:40, label:'Linear Right'},
+    {x:91, y:67, w:39, h:40, label:'Linear Left'}
+  ],
+  correctIndex:1
+},{
+  img:'images/PToolsshape1_buoc3_Fill_Gradient.png',
+  imgResult:'images/PToolsshape1_buoc3_Fill_Gradient.png',
+  hotspot:{x:254,y:224,w:140,h:30},
+  xlApply:function(X){ X.setObject('Slide 1','Title 1',{}); X.setMasterView && X.setMasterView(null); try{ X.setNotesBodyFill && X.setNotesBodyFill('Linear Down'); }catch(e){} X.setProp('NotesBodyGradient','Linear Down'); },
+  popupAnswer:{ xlVerify:[ {prop:{NotesBodyGradient:'Linear Down'}} ] }
+}),
+xlCmd('Bước 8. Trở lại, nháy chọn "Thẻ" Note Master để đóng ghi chú.','View','Notes Master tab',{
+  img:'images/PView1_buoc5_Note_Shape_tabNote.png', imgResult:'images/PView1_buoc5_Note_Shape_tabNote_da.png', hotspot:{x:68.7,y:35.9,w:109.4,h:29.1} }),
+xlCmd('Bước 9. Nháy chọn lệnh "Đóng ghi chú chính".','View','Close Master View',{
+  img:'images/PView1_buoc4_Master.png', imgResult:'images/PView1_buoc4_Master_Close_da.png', imgFinal:'images/PFinal_P9_C9.png', hotspot:{x:605.3,y:30.4,w:66.3,h:49.1} })
+])
+],
