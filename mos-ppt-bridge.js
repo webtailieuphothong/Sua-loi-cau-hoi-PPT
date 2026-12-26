@@ -127,7 +127,9 @@ var _rq = window.renderQuestion;
               && (xs.range===undefined || [].concat(xs.range).indexOf(g.range)!==-1)
               && (xs.rangeSet===undefined || [].concat(xs.rangeSet).some(function(w){ return sameSet(w,g.range); }))
               && (xs.inside===undefined || insideOf(g.range, xs.inside))
-              && (xs.obj===undefined || g.obj===xs.obj);
+              && (xs.obj===undefined || g.obj===xs.obj)
+              && (xs.colHeader===undefined || (g.tmode!=='row' && g.tcol===xs.colHeader))
+              && (xs.rowText===undefined || (g.tmode!=='col' && !!g.trow && g.trow.indexOf(xs.rowText)>=0));
         if(!ok){
           if(typeof checkWrong==='function') checkWrong();
           var sp=document.getElementById('stepPopup'), sx=sp&&sp.querySelector('span');
@@ -137,6 +139,8 @@ var _rq = window.renderQuestion;
             if(xs.rangeSet!==undefined) want.push([].concat(xs.rangeSet).join(' hoặc '));
             if(xs.inside!==undefined) want.push('một ô bất kỳ trong '+xs.inside);
             if(xs.obj!==undefined)    want.push('đối tượng '+xs.obj);
+            if(xs.colHeader!==undefined) want.push('cột "'+xs.colHeader+'"');
+            if(xs.rowText!==undefined)   want.push('dòng "'+xs.rowText+'"');
             sx.textContent += ' — Chưa chọn đúng vùng dữ liệu' + ((typeof testMode!=='undefined' && testMode) ? '' : ' (chọn đúng: '+(xs.sheet||g.sheet)+(want.length?' → '+want.join('; '):'')+')');
           }
           return;

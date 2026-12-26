@@ -166,11 +166,14 @@ function css(){
   +'.pp-o.on .pp-h{display:block}'
   +'.pp-h[data-h="nw"]{left:-5px;top:-5px;cursor:nwse-resize}.pp-h[data-h="ne"]{right:-5px;top:-5px;cursor:nesw-resize}'
   +'.pp-h[data-h="sw"]{left:-5px;bottom:-5px;cursor:nesw-resize}.pp-h[data-h="se"]{right:-5px;bottom:-5px;cursor:nwse-resize}'
-  +'.pp-o table{border-collapse:collapse;width:100%;height:100%;font-size:inherit}.pp-o td{border:1px solid #888;padding:2px 6px;background:rgba(255,255,255,.7);color:#222}'
+  +'.pp-o table{border-collapse:collapse;width:100%;height:100%;font-size:inherit}.pp-o table{table-layout:fixed}.pp-o td.pp-tsel{background:#9dc3f7}.pp-cs,.pp-rs{position:absolute;display:flex}.pp-cs{left:0;right:0;bottom:100%;height:16px}.pp-rs{top:0;bottom:0;right:100%;width:16px;flex-direction:column}.pp-cs i,.pp-rs i{flex:1;display:flex;align-items:center;justify-content:center;font:normal 11px Arial;color:#333;background:#e5e7eb;border:1px solid #fff;cursor:pointer}.pp-cs i:hover,.pp-rs i:hover{background:#9dc3f7}.pp-o td{border:1px solid #888;padding:2px 6px;background:rgba(255,255,255,.7);color:#222}'
   +'.pp-notes{padding:4px 8px;border-top:1px solid #ccc;background:#fafafa;font-size:12px;color:#666}'
   +'#pptThumbs{border:1px solid #bbb;background:#e6e6e6;height:520px;overflow-y:scroll;overflow-x:hidden;padding:8px 4px 8px 8px;outline:none;box-sizing:border-box;scrollbar-width:auto;scrollbar-color:#b7472a #d4d4d4}'
   +'#pptThumbs::-webkit-scrollbar{width:16px}#pptThumbs::-webkit-scrollbar-track{background:#d4d4d4;border-left:1px solid #bbb}'
   +'#pptThumbs::-webkit-scrollbar-thumb{background:#b7472a;border-radius:8px;border:3px solid #d4d4d4}'
+  +'#pptArea.pp-sorter-view{grid-template-columns:1fr}#pptArea.pp-sorter-view #pptThumbs{display:none}'
+  +'.pp-sorter{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-content:start;padding:12px;background:#e6e6e6}'
+  +'.pp-sc{border:3px solid transparent;padding:3px;cursor:pointer}.pp-sc.s{border-color:#b7472a;background:#f6dcd2}.pp-sc .pp-ts{background-color:#fff}.pp-sc .pp-n{display:block;margin-top:3px;text-align:left;color:#333}'
   +'#xlHost.xl{display:flex;flex-direction:column;height:520px;box-sizing:border-box}'
   +'#xlHost .pp-stage{flex:1;max-height:none;min-height:0}'
   +'.pp-thc{flex:1;min-width:0}.pp-lc{font-size:11px;color:#555;text-align:center;margin-top:2px}'
@@ -178,7 +181,7 @@ function css(){
   +'.pp-th.s{background:#f6dcd2}.pp-th.a{border-color:#b7472a}.pp-n{font-size:12px;color:#555;min-width:14px;text-align:right}'
   +'.pp-ts{position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;box-shadow:0 1px 3px rgba(0,0,0,.4);overflow:hidden;pointer-events:none}'
   +'.pp-th[data-hid="1"] .pp-ts{opacity:.4}.pp-th .pp-tr{position:absolute;right:2px;bottom:1px;font-size:10px;color:#b7472a;z-index:3}'
-  +'.pp-th.over{border-top:4px solid #2563eb}'
+  +'.pp-th.over{border-top:4px solid #2563eb}.pp-th.over-end{border-bottom:4px solid #2563eb}'
   +'.pp-sec{font-size:12px;font-weight:bold;color:#7a2f1a;background:#f3d9cf;padding:2px 6px;margin:4px 0 6px;border-left:3px solid #b7472a}'
   +'.pp-an{position:absolute;left:-22px;top:0;background:#fff;border:1px solid #b7472a;color:#b7472a;font:bold 11px Arial;padding:0 5px;z-index:6}'
   +'.pp-ms{background:#b7472a;color:#fff;padding:1px 8px;border-radius:3px;font-size:12px}';
@@ -204,6 +207,11 @@ function objCss(o){
   }
   return c;
 }
+/* Văn bản có liên kết: chữ xanh gạch chân, rê chuột hiện địa chỉ */
+function linkWrap(o,text){
+  if(!o.link || !text) return esc(text);
+  return '<span title="'+esc(o.link)+'" style="color:#0563C1;text-decoration:underline;cursor:pointer">'+esc(text)+'</span>';
+}
 function objInner(o){
   var s = o.style||{};
   if(o.type==='shape' && SVGSHAPES[o.shape]){
@@ -222,12 +230,28 @@ function objInner(o){
   }
   var txt = String(o.text||''), empty = (txt==='');
   var shown = o.bullets ? txt.split('\n').map(function(l){ return l===''?l:'• '+l; }).join('\n') : txt;
-  return '<div class="pp-t" style="text-align:'+(s.align||'left')+'"'+(empty&&o.ph?' data-empty="1" data-ph="'+(o.name.indexOf('Title')===0?'Click to add title':'Click to add text')+'"':'')+'>'+esc(shown)+'</div>';
+  var cols = o.columns>1 ? ';column-count:'+o.columns+';column-gap:6%' : '';
+  return '<div class="pp-t" style="text-align:'+(s.align||'left')+cols+'"'+(empty&&o.ph?' data-empty="1" data-ph="'+(o.name.indexOf('Title')===0?'Click to add title':'Click to add text')+'"':'')+'>'+linkWrap(o,shown)+'</div>';
+}
+/* ---------- Chọn ô / dòng / cột trong bảng ---------- */
+function tableStrips(o){
+  var d = o.data||[['','',''],['','','']], c = '', r = '';
+  (d[0]||[]).forEach(function(x,i){ c += '<i data-col="'+i+'" title="Chọn cột">▼</i>'; });
+  d.forEach(function(x,i){ r += '<i data-row="'+i+'" title="Chọn dòng">▶</i>'; });
+  return '<div class="pp-cs">'+c+'</div><div class="pp-rs">'+r+'</div>';
+}
+function paintTable(){
+  host.querySelectorAll('.pp-o td').forEach(function(td){
+    var t = sel.tc, r = td.parentNode.rowIndex, c = td.cellIndex;
+    var on = !!t && sel.focus==='slide' && t.s===cur().name && td.closest('.pp-o').dataset.o===t.o
+      && (t.r===null || t.r===r) && (t.c===null || t.c===c);
+    td.classList.toggle('pp-tsel', on);
+  });
 }
 function objHtml(o, thumb){
   var on = !thumb && sel && sel.focus==='slide' && sel.objs.indexOf(o.name)>=0;
   return '<div class="pp-o pp-'+o.type+(on?' on':'')+'" data-o="'+esc(o.name)+'" style="'+objCss(o)+'">'+objInner(o)
-    +(!thumb&&o.anim?'<span class="pp-an">'+(o.anim.order||1)+'</span>':'')+(thumb?'':'<i class="pp-h" data-h="nw"></i><i class="pp-h" data-h="ne"></i><i class="pp-h" data-h="sw"></i><i class="pp-h" data-h="se"></i>')+'</div>';
+    +(!thumb&&o.type==='table'?tableStrips(o):'')+(!thumb&&o.anim?'<span class="pp-an">'+(o.anim.order||1)+'</span>':'')+(thumb?'':'<i class="pp-h" data-h="nw"></i><i class="pp-h" data-h="ne"></i><i class="pp-h" data-h="sw"></i><i class="pp-h" data-h="se"></i>')+'</div>';
 }
 function slideStyle(s){
   var th = themeOf();
@@ -240,28 +264,57 @@ function renderThumbs(){
     if(s.section && (i===0 || wb.slides[i-1].section!==s.section)){
       h += '<div class="pp-sec">▾ '+esc(s.section)+' ('+wb.slides.filter(function(x){ return x.section===s.section; }).length+')</div>';
     }
-    h += '<div class="pp-th'+(i===wb.active?' a':'')+(sel.slides.indexOf(i)>=0?' s':'')+'" data-i="'+i+'" data-hid="'+(s.hidden?1:0)+'" draggable="true">'
+    h += '<div class="pp-th'+(i===wb.active?' a':'')+(sel.slides.indexOf(i)>=0?' s':'')+'" data-i="'+i+'" data-hid="'+(s.hidden?1:0)+'">'
       +'<span class="pp-n">'+(i+1)+'</span><div class="pp-thc"><div class="pp-ts" style="'+slideStyle(s)+'">'
       +s.objects.map(function(o){ return objHtml(o,true); }).join('')+(s.transition?'<span class="pp-tr">★</span>':'')+'</div>'
       +'<div class="pp-lc">'+esc(s.layout)+'</div></div></div>';
   });
   thumbs.innerHTML = h;
 }
+/* ---------- Chế độ Slide Sorter: tất cả slide ở khung lớn, ẩn cột trái ---------- */
+function renderSorter(){
+  var old = host.querySelector('.pp-sorter'), top = old ? old.scrollTop : 0;
+  var h = '<div class="pp-top"><b>Slide Sorter</b><span class="pp-sl">'+wb.slides.length+' slide</span></div><div class="pp-sorter">';
+  wb.slides.forEach(function(s,i){
+    h += '<div class="pp-sc'+(sel.slides.indexOf(i)>=0?' s':'')+'" data-i="'+i+'">'
+      +'<div class="pp-ts" style="'+slideStyle(s)+'">'+s.objects.map(function(o){ return objHtml(o,true); }).join('')+'</div>'
+      +'<span class="pp-n">'+(i+1)+'</span></div>';
+  });
+  host.innerHTML = h+'</div>';
+  host.querySelector('.pp-sorter').scrollTop = top;
+}
 function render(){
   if(!wb) return;
   var s = cur();
+  var area = document.getElementById('pptArea');
+  if(area) area.classList.toggle('pp-sorter-view', wb.view==='sorter');
+  if(wb.view==='sorter'){ renderSorter(); renderThumbs(); return; }
   var h = '<div class="pp-top"><b>Tên đối tượng</b><input class="pp-nb" id="pptNb" readonly value="'+esc(sel.focus==='slide'?sel.objs.join(', '):'')+'">'
     +(wb.master?'<b class="pp-ms">SLIDE MASTER</b>':'')+'<span class="pp-sl">Slide '+(wb.active+1)+' / '+wb.slides.length+' · '+esc(s.layout)+' · '+esc(wb.theme)+'</span></div>'
     +'<div class="pp-stage"><div class="pp-slide" style="width:'+(s.zoom||100)+'%;'+slideStyle(s)+'">'
     +s.objects.map(function(o){ return objHtml(o,false); }).join('')+'</div></div>'
     +'<div class="pp-notes">Notes: '+esc(s.notes||'(trống)')+'</div>';
   host.innerHTML = h;
+  paintTable();
+  paintComments();
   renderThumbs();
+}
+/* Biểu tượng ghi chú 💬 trên đối tượng của slide đang xem */
+function paintComments(){
+  var props = wb.props || {};
+  host.querySelectorAll('.pp-slide .pp-o').forEach(function(el){
+    var text = props['Comment:'+cur().name+'!'+el.dataset.o];
+    if(!text) return;
+    var i = document.createElement('span'); i.textContent = '💬'; i.title = text; i.className = 'pp-cm';
+    i.style.cssText = 'position:absolute;right:-6px;top:-34px;font-size:20px;cursor:pointer;';
+    el.appendChild(i);
+  });
 }
 function findEl(name){
   var l = host.querySelectorAll('.pp-o'); for(var i=0;i<l.length;i++) if(l[i].dataset.o===name) return l[i]; return null;
 }
 function paintSel(){
+  paintTable();
   host.querySelectorAll('.pp-o').forEach(function(el){ el.classList.toggle('on', sel.focus==='slide' && sel.objs.indexOf(el.dataset.o)>=0); });
   var nb = host.querySelector('#pptNb'); if(nb) nb.value = (sel.focus==='slide' ? sel.objs.join(', ') : '');
   if(thumbs) thumbs.querySelectorAll('.pp-th').forEach(function(el){ var i=+el.dataset.i; el.classList.toggle('a',i===wb.active); el.classList.toggle('s',sel.slides.indexOf(i)>=0); });
@@ -289,8 +342,22 @@ function bind(){
   host.tabIndex = 0; host.classList.add('xl');
   host.addEventListener('mousedown',function(e){
     if(editing) return;
+    if(wb.view==='sorter'){
+      var sc = e.target.closest && e.target.closest('.pp-sc'); if(!sc) return;
+      e.preventDefault();
+      wb.active = +sc.dataset.i; sel.slides = [wb.active]; sel.focus = 'thumbs'; sel.obj = null; sel.tc = null;
+      render(); host.focus({preventScroll:true}); return;
+    }
     var hd = e.target.closest && e.target.closest('.pp-h'), ob = e.target.closest && e.target.closest('.pp-o');
     sel.focus = 'slide';
+    var strip = e.target.closest && e.target.closest('.pp-cs i, .pp-rs i'), td = e.target.closest && e.target.closest('td');
+    sel.tc = null;
+    if(ob && strip){
+      sel.slides = [wb.active]; sel.objs = [ob.dataset.o];
+      sel.tc = {s:cur().name, o:ob.dataset.o, r:strip.dataset.row===undefined?null:+strip.dataset.row, c:strip.dataset.col===undefined?null:+strip.dataset.col};
+      paintSel(); host.focus({preventScroll:true}); e.preventDefault(); return;
+    }
+    if(ob && td) sel.tc = {s:cur().name, o:ob.dataset.o, r:td.parentNode.rowIndex, c:td.cellIndex};
     if(ob){
       var nm = ob.dataset.o, mod = e.ctrlKey||e.metaKey||e.shiftKey;
       sel.slides = [wb.active];
@@ -329,6 +396,14 @@ function bind(){
   host.addEventListener('keydown',function(e){
     if(editing) return;
     var o = selObj(), k = e.key; if(!o) return;
+    if(wb.view==='sorter'){
+      if(k==='Delete'||k==='Backspace'){
+        e.preventDefault();
+        sel.slides.map(function(i){ return wb.slides[i].name; }).forEach(function(n){ P.deleteSlide(n); });
+      }
+      return;
+    }
+    if((k==='Delete'||k==='Backspace') && sel.tc){ e.preventDefault(); return; }   /* đang chọn ô/dòng/cột: không xóa cả bảng */
     if(k==='Delete'||k==='Backspace'){ sel.objs.slice().forEach(function(n){ P.deleteObject(cur().name,n); }); e.preventDefault(); }
     else if(k==='Enter'||k==='F2'){ startEdit(o.name); e.preventDefault(); }
     else if(k.indexOf('Arrow')===0){
@@ -358,12 +433,41 @@ function bind(){
         wb.active = n; sel.slides = [n]; sel.focus = 'thumbs'; render(); e.preventDefault();
       }
     });
-    var from = -1;
-    thumbs.addEventListener('dragstart',function(e){ var t = e.target.closest('.pp-th'); if(!t) return; from = +t.dataset.i; try{ e.dataTransfer.setData('text/plain',String(from)); }catch(x){} });
-    thumbs.addEventListener('dragover',function(e){ var t = e.target.closest('.pp-th'); if(!t) return; e.preventDefault(); thumbs.querySelectorAll('.over').forEach(function(x){ x.classList.remove('over'); }); t.classList.add('over'); });
-    thumbs.addEventListener('drop',function(e){
-      var t = e.target.closest('.pp-th'); if(!t||from<0) return; e.preventDefault();
-      var to = +t.dataset.i; if(to!==from) P.moveSlide(wb.slides[from].name,to); from = -1;
+    /* Kéo thả slide bằng chuột: bấm giữ bất kỳ vị trí nào trên slide */
+    thumbs.addEventListener('mousedown',function(e){
+      if(e.button!==0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var r = thumbs.getBoundingClientRect();
+      if(e.clientX > r.left + thumbs.clientLeft + thumbs.clientWidth) return;   /* đang bấm thanh cuộn */
+      var t = e.target.closest && e.target.closest('.pp-th');
+      if(!t) return;
+      var from = +t.dataset.i;
+      e.preventDefault();
+      var x0 = e.clientX, y0 = e.clientY, y = y0, on = false, pos = -1, timer = null;
+      function clear(){ thumbs.querySelectorAll('.over,.over-end').forEach(function(x){ x.classList.remove('over','over-end'); }); }
+      function mark(){
+        var l = thumbs.querySelectorAll('.pp-th'); clear(); pos = 0;
+        for(var k=0;k<l.length;k++){ var b = l[k].getBoundingClientRect(); if(y > b.top+b.height/2) pos = k+1; }
+        if(pos<l.length) l[pos].classList.add('over'); else l[l.length-1].classList.add('over-end');
+      }
+      function autoScroll(){
+        var b = thumbs.getBoundingClientRect(), top = Math.max(b.top,0), bot = Math.min(b.bottom,window.innerHeight), d = 0;
+        if(y < top+60) d = -Math.min(40, Math.ceil((top+60-y)/2));
+        else if(y > bot-60) d = Math.min(40, Math.ceil((y-bot+60)/2));
+        if(d){ thumbs.scrollTop += d; mark(); }
+      }
+      function move(ev){
+        y = ev.clientY;
+        if(!on){ if(Math.abs(ev.clientX-x0)+Math.abs(y-y0) < 5) return; on = true; timer = setInterval(autoScroll,30); document.body.style.cursor = 'grabbing'; }
+        mark();
+      }
+      function up(){
+        document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up);
+        clearInterval(timer); document.body.style.cursor = ''; clear();
+        if(!on) return;
+        var to = pos>from ? pos-1 : pos;
+        if(to!==from && pos>=0) P.moveSlide(wb.slides[from].name,to);
+      }
+      document.addEventListener('mousemove',move); document.addEventListener('mouseup',up);
     });
   }
 }
@@ -382,10 +486,15 @@ P.ready = function(){ return !!wb; };
 P.buildData = function(list){ return {active:0, slides:clone(list||[])}; };
 P.setOptions = function(o){ if(!host) return; for(var k in o) opts[k] = o[k]; host.style.fontSize = opts.fontSize||''; render(); };
 P.setFillHandle = function(){};
+P.setView = function(v){ wb.view = v; if(v==='sorter') sel.focus = 'thumbs'; render(); };
 P.getState = function(){ var c = clone(wb); c.sheets = c.slides; return c; };
 P.setState = function(st){ if(!st) return; wb = clone(st); delete wb.sheets; sel.obj = null; sel.slides = [Math.min(wb.active,wb.slides.length-1)]; render(); };
 P.getSelection = function(){
   var s = cur();
+  var t = sel.tc, tb = (t && sel.focus==='slide' && t.s===s.name && sel.obj===t.o) ? objOf(s,t.o) : null;
+  if(tb && tb.data) return {sheet:s.name, range:t.o, active:t.o, obj:t.o,
+    tmode: t.r===null?'col':(t.c===null?'row':'cell'),
+    tcol: t.c===null?undefined:tb.data[0][t.c], trow: t.r===null?undefined:tb.data[t.r]};
   if(sel.focus==='thumbs') return {sheet:s.name, range:sel.slides.slice().sort(numSort).map(function(i){ return i+1; }).join(','), active:String(wb.active+1), obj:undefined};
   if(sel.objs.length>1) return {sheet:s.name, range:sel.objs.join(','), active:sel.obj, obj:undefined};
   return {sheet:s.name, range:sel.obj||'', active:sel.obj||'', obj:sel.obj||undefined};
@@ -445,7 +554,7 @@ P.setBackground = function(name,c){ var s = byName(name); if(s){ s.background = 
 P.setNotes = function(name,t){ var s = byName(name); if(s){ s.notes = t||''; render(); changed({sheet:s.name,cell:''}); } };
 P.setHidden = function(name,b){ var s = byName(name); if(s){ s.hidden = (b!==false); render(); changed({sheet:s.name,cell:''}); } };
 P.setZoom = function(name,z){ var s = slideOf(name); if(s){ s.zoom = z; render(); } };
-P.setProp = function(k,v){ wb.props = wb.props||{}; wb.props[k] = v; };
+P.setProp = function(k,v){ wb.props = wb.props||{}; wb.props[k] = v; if(k.indexOf('Comment:')===0) render(); };
 
 /* --- Đối tượng --- */
 P.addObject = function(sn,o){
@@ -456,6 +565,7 @@ P.addObject = function(sn,o){
 P.setObject = function(sn,name,patch){
   var s = slideOf(sn), o = objOf(s,name); if(!o) return false;
   if(patch.style){ o.style = Object.assign({},o.style,patch.style); patch = Object.assign({},patch); delete patch.style; }
+  if(patch.data) sel.tc = null;
   Object.assign(o,patch); render(); changed({sheet:s.name,cell:o.name}); return true;
 };
 P.getObject = function(sn,name){ return objOf(slideOf(sn),name) || null; };

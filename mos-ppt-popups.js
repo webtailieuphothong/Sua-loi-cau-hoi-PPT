@@ -723,3 +723,642 @@ function p2tsOk(){
   try{ if(a.tableName) XLWB.setObject(a.slide, a.tableName, got); }catch(x){ console.warn('setObject lỗi', x); }
   closeMosPopup(); checkCorrect();
 }
+
+/* ============================================================
+   CLICK PHẢI TRỰC TIẾP TRÊN SLIDE Ở VÙNG 2 (#pptThumbs)
+   Dùng cho mọi bước popupType:'ppt-clickright-slide'
+============================================================ */
+(function(){
+  function curStep(){
+    try{ return PROJECTS[currentProject][currentQuestion].steps[currentStep]; }catch(e){ return null; }
+  }
+  function closeMenu(){ var m = document.getElementById('p2cr_menu'); if(m) m.remove(); }
+  function hint(html){
+    var h = document.getElementById('p2cr_hint');
+    if(h) h.innerHTML = html;
+  }
+
+  /* Vùng 1: chỉ hiện hướng dẫn, không mở popup danh sách slide nữa */
+  PPT2_POP['ppt-clickright-slide'] = function(step){
+    closeMenu();
+    var sim = document.getElementById('simulator0'); if(!sim) return;
+    sim.innerHTML = '<div id="p2cr_hint" style="padding:10px 14px;background:#fff7ed;border:1px solid #fdba74;border-radius:6px;font-size:14px;">'
+      + '👉 <b>Click phải chuột</b> trực tiếp lên Slide ở khung bên trái (vùng 2).</div>'
+      + (step.img ? '<img src="'+step.img+'" style="width:'+(step.width||'100%')+';height:auto;display:block;">' : '');
+  };
+
+  document.addEventListener('contextmenu', function(e){
+    var th = e.target.closest ? e.target.closest('#pptThumbs .pp-th') : null;
+    var step = curStep();
+    if(!th || !step || step.popupType !== 'ppt-clickright-slide') return;
+    e.preventDefault(); closeMenu();
+
+    var a = step.popupAnswer || {};
+    var want = a.command || (a.stopAtMenu ? 'Duplicate Slide' : '');
+    var slide = XLWB.getState().slides[+th.dataset.i].name;
+
+    var m = document.createElement('div'); m.id = 'p2cr_menu';
+    m.style.cssText = 'position:fixed;background:#fff;border:1px solid #999;box-shadow:2px 2px 6px rgba(0,0,0,.3);z-index:100000;font:14px Arial;min-width:190px;';
+    (a.menuItems || P2_SLIDE_MENU).forEach(function(it){
+      var d = document.createElement('div'); d.textContent = it;
+      d.style.cssText = 'padding:5px 14px;cursor:pointer;';
+      d.onmouseenter = function(){ d.style.background = '#e8f1fb'; };
+      d.onmouseleave = function(){ d.style.background = ''; };
+      d.onclick = function(ev){
+        ev.stopPropagation(); closeMenu();
+        if(curStep() !== step) return;
+        var err = (a.targetSlide && slide !== a.targetSlide) ? 'Sai Slide! Hãy click phải vào: ' + a.targetSlide
+                : (want && it !== want) ? 'Sai lệnh! Hãy chọn: ' + want : '';
+        if(err){ checkWrong(); hint('❌ ' + (testMode ? 'Chưa đúng, hãy thử lại.' : err)); return; }
+        closeMosPopup(); checkCorrect();   /* closeMosPopup để engine cho chuyển bước */
+      };
+      m.appendChild(d);
+    });
+    document.body.appendChild(m);
+    /* giữ menu nằm trong màn hình */
+    m.style.left = Math.min(e.clientX, window.innerWidth  - m.offsetWidth  - 4) + 'px';
+    m.style.top  = Math.max(0, Math.min(e.clientY, window.innerHeight - m.offsetHeight - 4)) + 'px';
+  });
+  document.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMenu(); });
+})();
+
+/* ============================================================
+   HANDOUT MASTER — nhập Footer trái        [P5-Q1 bước 4]
+   popupAnswer:{ footer:'BT Sport' }
+============================================================ */
+function p5HandoutMaster(step){
+  var want = (step.popupAnswer || {}).footer;
+  var box = 'position:absolute;width:42%;height:26px;border:1px dashed #888;font-size:13px;box-sizing:border-box;padding:3px 6px;color:#555;';
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  /* nút mở lại nếu lỡ đóng popup (tạo trước để không xóa mất popup) */
+  sim.innerHTML = '<div style="min-height:540px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Handout Master</button></div>';
+  sim.querySelector('button').onclick = function(){ p5HandoutMaster(step); };
+  var slots = '';
+  for(var i=0;i<6;i++) slots += '<div style="border:1px solid #bbb;aspect-ratio:16/9;"></div>';
+  var b = p2Shell('Handout Master',
+     '<div>👉 Nhập văn bản vào ô <b>Footer bên trái</b>, sau đó <b>nháy vào chỗ trống</b> trên trang (hoặc nhấn Enter).</div>'
+    +'<div style="background:#d9d9d9;padding:10px;">'
+    +'<div id="p5hm_page" style="position:relative;width:300px;max-width:100%;height:340px;margin:auto;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4);">'
+    +'<div style="'+box+'left:4%;top:8px;">Header</div><div style="'+box+'right:4%;top:8px;text-align:right;">Date</div>'
+    +'<div style="position:absolute;left:16%;right:16%;top:48px;display:grid;grid-template-columns:1fr 1fr;gap:12px;pointer-events:none;">'+slots+'</div>'
+    +'<input type="text" id="p5hm_footer" placeholder="Footer" autocomplete="off" style="'+box+'left:4%;bottom:8px;color:#000;border-color:#b7472a;">'
+    +'<div style="'+box+'right:4%;bottom:8px;text-align:right;">‹#›</div></div></div>'
+    +'<div class="pp-error" id="p5hm_err"></div>', 420);
+  var inp = document.getElementById('p5hm_footer'), done = false;
+  function confirmText(){
+    var v = inp.value.trim();
+    if(done || v === '') return;
+    _hidePopupError('p5hm_err');
+    if(want !== undefined && v !== want){
+      checkWrong();
+      _showPopupError('p5hm_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ Chưa đúng! Footer trái → "'+want+'"');
+      return;
+    }
+    done = true; closeMosPopup(); checkCorrect();
+  }
+  inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); confirmText(); } });
+  document.getElementById('p5hm_page').addEventListener('click', function(e){ if(e.target !== inp) confirmText(); });
+  setTimeout(function(){ inp.focus(); }, 50);
+
+}
+PPT2_POP['ppt-handout-master'] = p5HandoutMaster;
+
+/* ============================================================
+   SMARTART TEXT PANE (PowerPoint)          [P5-Q5 bước 5]
+   Không có nút OK/Cancel. Xác nhận bằng: nháy chỗ trống, ✕ hoặc ‹
+   Chỉ áp dụng cho trang PPT, không sửa popup dùng chung.
+============================================================ */
+function p5SmartArtText(step){
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:540px;"></div>';
+  openSmartArtPopup(step);
+  var ov = sim.querySelector('.mos-popup-overlay'), box = ov.querySelector('.mos-popup-box');
+  var body = box.querySelector('.mos-popup-body');
+  body.querySelector('.pp-btn-row').remove();
+  var tip = document.createElement('div');
+  tip.style.cssText = 'font-size:13px;color:#374151;';
+  tip.innerHTML = '👉 Nhập xong, <b>nháy vào chỗ trống</b> hoặc bấm <b>✕</b> / mũi tên <b>‹</b> để đóng khung nhập.';
+  body.insertBefore(tip, body.firstChild);
+  var strong = body.querySelector('strong');
+  if(strong) strong.parentNode.innerHTML = '<strong style="color:#374151;">Pyramid List</strong><br>Use to show proportional or hierarchical relationships.';
+
+  function confirmText(){
+    var list = [].slice.call(body.querySelectorAll('.pp-sa-input'));
+    if(!list.some(function(i){ return i.value.trim(); })) return;   /* chưa nhập gì */
+    checkSmartArtPopup();
+    if(document.body.contains(body)) checkWrong();                  /* còn mở = chưa đúng */
+  }
+  var x = box.querySelector('.pp-close');
+  x.removeAttribute('onclick'); x.onclick = confirmText;
+  var arrow = document.createElement('button');
+  arrow.type = 'button'; arrow.textContent = '‹'; arrow.title = 'Close Text Pane';
+  arrow.style.cssText = 'align-self:flex-start;padding:2px 12px;font-size:20px;cursor:pointer;color:#111;background:#e5e7eb;border:1px solid #94a3b8;border-radius:3px;';
+  arrow.onclick = confirmText;
+  body.insertBefore(arrow, body.firstChild);
+  ov.addEventListener('click', function(e){
+    if(e.target.closest('input,button,#pp_sa_editor,.mos-popup-header')) return;
+    confirmText();
+  });
+}
+PPT2_POP['smartart-text'] = p5SmartArtText;
+
+/* ============================================================
+   TRIM VIDEO                    [P5-Q7]
+   popupAnswer:{ start:'00:01.200', end:'00:05.800', duration:'00:08.000' }
+============================================================ */
+function p5Sec(t){
+  var m = /^\s*(?:(\d{1,2}):)?(\d{1,2}(?:[.,]\d+)?)\s*$/.exec(String(t));
+  return m ? (+(m[1]||0))*60 + parseFloat(m[2].replace(',','.')) : NaN;
+}
+function p5Time(s){
+  var ms = Math.round(s*1000), m = Math.floor(ms/60000);
+  return ('0'+m).slice(-2)+':'+('00'+((ms%60000)/1000).toFixed(3)).slice(-6);
+}
+function p5TrimVideo(step){
+  var a = step.popupAnswer || {}, dur = p5Sec(a.duration || '00:08.000');
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:520px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Trim Video</button></div>';
+  sim.querySelector('button').onclick = function(){ p5TrimVideo(step); };
+  function field(id, label, color, v){
+    return '<label style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;background:'+color+';"></span>'+label
+      +' <input type="text" id="'+id+'" value="'+v+'" autocomplete="off" style="width:100px;'+P2_INP+'"></label>';
+  }
+  var range = 'type="range" min="0" max="'+dur+'" step="0.1" style="width:100%;margin:0;"';
+  p2Shell('Trim Video',
+     '<div style="display:flex;justify-content:space-between;"><span>Video 6</span><span>Duration '+p5Time(dur)+'</span></div>'
+    +'<div style="background:#222;color:#fff;height:170px;display:flex;align-items:center;justify-content:center;font-size:30px;">▶</div>'
+    +'<div style="background:#e5e7eb;padding:6px 8px;">'
+    +'<input id="p5tv_rs" '+range+' value="0" aria-label="Start" title="Kéo để chọn điểm bắt đầu">'
+    +'<input id="p5tv_re" '+range+' value="'+dur+'" aria-label="End" title="Kéo để chọn điểm kết thúc"></div>'
+    +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">'
+    +field('p5tv_s','Start Time:','#16a34a',p5Time(0)) + field('p5tv_e','End Time:','#dc2626',p5Time(dur))+'</div>'
+    +'<div class="pp-error" id="p5tv_err"></div>'
+    +'<div class="pp-btn-row"><button class="pp-btn pp-btn-ok" id="p5tv_ok">OK</button><button class="pp-btn pp-btn-cancel" onclick="closeMosPopup()">Cancel</button></div>', 460);
+
+  var s = document.getElementById('p5tv_s'), e = document.getElementById('p5tv_e');
+  var rs = document.getElementById('p5tv_rs'), re = document.getElementById('p5tv_re');
+  rs.oninput = function(){ s.value = p5Time(+rs.value); };
+  re.oninput = function(){ e.value = p5Time(+re.value); };
+  s.oninput = function(){ var v = p5Sec(s.value); if(!isNaN(v)) rs.value = v; };
+  e.oninput = function(){ var v = p5Sec(e.value); if(!isNaN(v)) re.value = v; };
+  function ok(){
+    _hidePopupError('p5tv_err');
+    var err = [];
+    function same(x, y){ return Math.abs(p5Sec(x)-p5Sec(y)) < 0.0005; }
+    if(a.start !== undefined && !same(s.value, a.start)) err.push('Start Time → '+a.start);
+    if(a.end   !== undefined && !same(e.value, a.end))   err.push('End Time → '+a.end);
+    if(err.length){
+      checkWrong();
+      _showPopupError('p5tv_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ Chưa đúng! '+err.join(' | '));
+      return;
+    }
+    closeMosPopup(); checkCorrect();
+  }
+  document.getElementById('p5tv_ok').onclick = ok;
+  [s,e].forEach(function(i){ i.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); ok(); } }); });
+}
+PPT2_POP['ppt-trim-video'] = p5TrimVideo;
+
+/* ============================================================
+   FORMAT VIDEO (Size / Position / Crop)   [P6-Q1, P7-Q7, P9-Q6]
+   popupAnswer:{ slide, objName, + một trong các nhóm:
+     cropWidth, cropOffsetX | posH, posV, posFrom | scale }
+============================================================ */
+function p6FormatVideo(step){
+  var a = step.popupAnswer || {};
+  var o = XLWB.getObject(a.slide, a.objName) || {x:100,y:150,w:460,h:290};
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:560px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Format Video</button></div>';
+  sim.querySelector('button').onclick = function(){ p6FormatVideo(step); };
+  var IN = 72, inch = function(v){ return (+v).toFixed(2).replace(/\.?0+$/,'')+'"'; };
+  function row(id,label,v){
+    return '<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'+label
+      +'<input type="text" id="'+id+'" value=\''+v+'\' autocomplete="off" style="width:110px;'+P2_INP+'"></label>';
+  }
+  function from(id){
+    return '<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">From'
+      +'<select id="'+id+'" style="width:160px;'+P2_INP+'"><option>Top Left Corner</option><option>Center</option></select></label>';
+  }
+  function group(title,body){
+    return '<details name="p6fv" style="border:1px solid #d1d5db;border-radius:4px;padding:6px 10px;"><summary style="cursor:pointer;font-weight:bold;">'+title+'</summary>'
+      +'<div style="display:flex;flex-direction:column;gap:5px;padding-top:6px;">'+body+'</div></details>';
+  }
+  var vals = { w:inch(o.w/IN), h:inch(o.h/IN), sh:'100%', sw:'100%', ph:inch(o.x/IN), pv:inch(o.y/IN),
+               cw:inch(o.w/IN), ch:inch(o.h/IN), cl:inch(o.x/IN), ct:inch(o.y/IN) };
+  p2Shell('Format Video',
+     group('Size', row('p6fv_h','Height',vals.h)+row('p6fv_w','Width',vals.w)+row('p6fv_sh','Scale Height',vals.sh)+row('p6fv_sw','Scale Width',vals.sw)
+        +'<label><input type="checkbox" id="p6fv_lock" checked> Lock aspect ratio</label>')
+    +group('Position', row('p6fv_ph','Horizontal position',vals.ph)+from('p6fv_phf')+row('p6fv_pv','Vertical position',vals.pv)+from('p6fv_pvf'))
+    +group('Crop position', row('p6fv_cw','Width',vals.cw)+row('p6fv_ch','Height',vals.ch)+row('p6fv_cl','Left',vals.cl)+row('p6fv_ct','Top',vals.ct))
+    +'<div class="pp-error" id="p6fv_err"></div>'
+    +'<div class="pp-btn-row"><button class="pp-btn pp-btn-ok" id="p6fv_ok">OK</button><button class="pp-btn pp-btn-cancel" onclick="closeMosPopup()">Cancel</button></div>', 380);
+
+  function el(id){ return document.getElementById('p6fv_'+id); }
+  /* đổi sang inch; chấp nhận cả cm */
+  function num(id){
+    var t = el(id).value.trim().replace(',','.'), m = /^(\d+(?:\.\d+)?)\s*("|”|in|cm|%)?$/i.exec(t);
+    return m ? (String(m[2]).toLowerCase()==='cm' ? +m[1]/2.54 : +m[1]) : NaN;
+  }
+  /* khóa tỉ lệ: đổi một chiều thì chiều kia đổi theo */
+  [['sh','sw'],['sw','sh']].forEach(function(p){
+    el(p[0]).addEventListener('input', function(){ if(el('lock').checked) el(p[1]).value = el(p[0]).value; });
+  });
+  function ok(){
+    _hidePopupError('p6fv_err');
+    var err = [], patch = {};
+    function need(key, id, label, unit){
+      if(a[key] === undefined) return;
+      if(Math.abs(num(id) - a[key]) <= (unit==='%' ? 0.001 : 0.006)) patch[key] = a[key];
+      else err.push(label+' → '+a[key]+unit);
+    }
+    need('cropWidth','cw','Crop position › Width','"');
+    need('cropOffsetX','cl','Crop position › Left','"');
+    need('posH','ph','Horizontal position','"');
+    need('posV','pv','Vertical position','"');
+    if(a.posFrom && (el('phf').value!==a.posFrom || el('pvf').value!==a.posFrom)) err.push('From → '+a.posFrom);
+    if(a.scale !== undefined){
+      if(num('sh')===a.scale || num('sw')===a.scale) patch.scale = a.scale;
+      else err.push('Scale Height/Width → '+a.scale+'%');
+    }
+    if(err.length){
+      checkWrong();
+      _showPopupError('p6fv_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ Chưa đúng! '+err.join(' | '));
+      return;
+    }
+    XLWB.setObject(a.slide, a.objName, patch);
+    closeMosPopup(); checkCorrect();
+  }
+  el('ok').onclick = ok;
+  sim.querySelectorAll('input[type=text]').forEach(function(i){
+    i.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); ok(); } });
+  });
+}
+PPT2_POP['ppt-format-video'] = p6FormatVideo;
+
+/* ============================================================
+   VẼ MEDIA PLACEHOLDER trên layout          [P6-Q3 bước 6]
+   popupAnswer:{ layoutName:'Media', align:'both' }
+   Đúng khi: nằm dưới Title, lề trái và lề phải trùng Title
+============================================================ */
+function p6DrawMedia(step){
+  var name = (step.popupAnswer || {}).layoutName || 'Media';
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:500px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại khung vẽ</button></div>';
+  sim.querySelector('button').onclick = function(){ p6DrawMedia(step); };
+  XLWB.addLayout(name);                       /* bỏ qua nếu layout đã có */
+  var objs = XLWB.getLayout(name).objects;
+  var title = objs.filter(function(o){ return o.kind==='title'; })[0] || objs[0];
+  var W = 960, H = 540, SNAP = 12;
+  var pc = function(v,t){ return (v/t*100)+'%'; };
+  var pos = function(o){ return 'position:absolute;box-sizing:border-box;left:'+pc(o.x,W)+';top:'+pc(o.y,H)+';width:'+pc(o.w,W)+';height:'+pc(o.h,H)+';'; };
+  p2Shell('Slide Master: '+name+' Layout',
+     '<div>👉 <b>Giữ chuột và kéo</b> để vẽ Media Placeholder bên dưới Title, hai lề thẳng với Title.</div>'
+    +'<div id="p6dm_cv" style="position:relative;width:100%;aspect-ratio:16/9;background:#fff;border:1px solid #888;cursor:crosshair;touch-action:none;user-select:none;overflow:hidden;">'
+    +'<div style="'+pos(title)+'border:1px dashed #666;display:flex;align-items:center;justify-content:center;font-size:20px;color:#555;pointer-events:none;">Click to edit Master title style</div>'
+    +'<div id="p6dm_gl" style="position:absolute;top:0;bottom:0;left:'+pc(title.x,W)+';border-left:1px dashed #e11d48;display:none;"></div>'
+    +'<div id="p6dm_gr" style="position:absolute;top:0;bottom:0;left:'+pc(title.x+title.w,W)+';border-left:1px dashed #e11d48;display:none;"></div>'
+    +'<div id="p6dm_box" style="position:absolute;box-sizing:border-box;border:2px dashed #b7472a;background:rgba(183,71,42,.08);display:none;align-items:center;justify-content:center;pointer-events:none;">▶ Media</div>'
+    +'</div><div class="pp-error" id="p6dm_err"></div>', 560);
+
+  var cv = document.getElementById('p6dm_cv'), box = document.getElementById('p6dm_box');
+  var gl = document.getElementById('p6dm_gl'), gr = document.getElementById('p6dm_gr');
+  var start = null, rect = null;
+  function point(e){
+    var b = cv.getBoundingClientRect();
+    var x = Math.max(0, Math.min(W, (e.clientX-b.left)/b.width*W)), y = Math.max(0, Math.min(H, (e.clientY-b.top)/b.height*H));
+    /* hít vào lề Title giống Smart Guides */
+    if(Math.abs(x-title.x) <= SNAP) x = title.x;
+    if(Math.abs(x-title.x-title.w) <= SNAP) x = title.x+title.w;
+    return {x:Math.round(x), y:Math.round(y)};
+  }
+  function draw(e){
+    var p = point(e);
+    rect = {x:Math.min(start.x,p.x), y:Math.min(start.y,p.y), w:Math.abs(p.x-start.x), h:Math.abs(p.y-start.y)};
+    box.style.cssText += ';display:flex;left:'+pc(rect.x,W)+';top:'+pc(rect.y,H)+';width:'+pc(rect.w,W)+';height:'+pc(rect.h,H);
+    gl.style.display = rect.x===title.x ? 'block' : 'none';
+    gr.style.display = rect.x+rect.w===title.x+title.w ? 'block' : 'none';
+  }
+  cv.onpointerdown = function(e){
+    if(e.button!==0) return;
+    _hidePopupError('p6dm_err'); start = point(e); rect = null; cv.setPointerCapture(e.pointerId); e.preventDefault();
+  };
+  cv.onpointermove = function(e){ if(start) draw(e); };
+  cv.onpointerup = function(e){
+    if(!start) return;
+    draw(e); start = null;
+    if(rect.w < 40 || rect.h < 40){ box.style.display = 'none'; return; }   /* chỉ nháy, chưa vẽ */
+    var err = [];
+    if(rect.y < title.y+title.h) err.push('khung phải nằm bên dưới Title');
+    if(rect.x !== title.x) err.push('lề trái chưa thẳng với Title');
+    if(rect.x+rect.w !== title.x+title.w) err.push('lề phải chưa thẳng với Title');
+    if(err.length){
+      checkWrong();
+      _showPopupError('p6dm_err', testMode ? '❌ Chưa đúng, hãy vẽ lại.' : '❌ Chưa đúng! '+err.join(', ')+'. Hãy vẽ lại.');
+      return;
+    }
+    XLWB.addLayoutPlaceholder(name, {kind:'media', x:rect.x, y:rect.y, w:rect.w, h:rect.h});
+    closeMosPopup(); checkCorrect();
+  };
+}
+PPT2_POP['ppt-draw-media'] = p6DrawMedia;
+
+/* ============================================================
+   CHỌN TRANG SLIDE MASTER + DÒNG CẤP 1      [P6-Q6 bước 4]
+   popupAnswer:{ leftSelect:'Slide Master', rightAccept:['level1','all'] }
+============================================================ */
+function p6MasterSelect(step){
+  var a = step.popupAnswer || {}, accept = a.rightAccept || ['level1','all'];
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:500px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Slide Master</button></div>';
+  sim.querySelector('button').onclick = function(){ p6MasterSelect(step); };
+  var pages = ['Slide Master','Title Slide','Title and Content','Section Header','Two Content','Comparison'];
+  var thumbs = pages.map(function(n,i){
+    return '<div class="p6ms-th" data-n="'+n+'" title="'+n+'" tabindex="0" style="flex:none;cursor:pointer;background:#fff;border:2px solid #ccc;text-align:center;font-size:11px;'
+      +(i ? 'margin-left:18px;padding:9px 2px;' : 'padding:14px 2px;font-weight:bold;')+'">'+(i ? n+' Layout' : '1&nbsp; Slide Master')+'</div>';
+  }).join('');
+  var levels = ['Click to edit Master text styles','Second level','Third level','Fourth level','Fifth level'].map(function(t,i){
+    return '<div class="p6ms-lv" data-l="'+(i+1)+'" style="cursor:text;padding:3px 4px;margin-left:'+(i*18)+'px;font-size:'+(17-i)+'px;">• '+t+'</div>';
+  }).join('');
+  p2Shell('Slide Master',
+     '<div>👉 Chọn trang cần sửa ở <b>ngăn trái</b>, rồi nháy <b>dòng cấp 1</b> (hoặc nháy viền khung để chọn tất cả) ở bên phải.</div>'
+    +'<div style="display:flex;gap:8px;">'
+    +'<div style="width:150px;flex:none;display:flex;flex-direction:column;gap:5px;background:#e5e7eb;padding:6px;">'+thumbs+'</div>'
+    +'<div style="flex:1;background:#fff;border:1px solid #888;padding:12px;min-width:0;">'
+    +'<div style="border:1px dashed #999;text-align:center;font-size:20px;padding:12px;margin-bottom:12px;">Click to edit Master title style</div>'
+    +'<div id="p6ms_body" tabindex="0" style="border:6px dashed #cbd5e1;padding:8px;min-height:200px;cursor:move;">'+levels+'</div></div></div>'
+    +'<div class="pp-error" id="p6ms_err"></div>', 620);
+
+  var body = document.getElementById('p6ms_body'), page = '', done = false;
+  var ths = [].slice.call(sim.querySelectorAll('.p6ms-th'));
+  function mark(name){
+    page = name;
+    ths.forEach(function(t){ t.style.borderColor = t.dataset.n===name ? '#b7472a' : '#ccc'; });
+    body.querySelectorAll('.p6ms-lv').forEach(function(l){ l.style.background = ''; });
+    _hidePopupError('p6ms_err');
+  }
+  function fail(msg){
+    checkWrong();
+    _showPopupError('p6ms_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ '+msg);
+  }
+  mark(pages[1]);   /* giống PowerPoint: ban đầu đang đứng ở layout, chưa phải Slide Master */
+  ths.forEach(function(t){ t.onclick = function(){ if(!done) mark(t.dataset.n); }; });
+  function choose(what){
+    if(done) return;
+    _hidePopupError('p6ms_err');
+    body.querySelectorAll('.p6ms-lv').forEach(function(l){ l.style.background = (what==='all' || what==='level'+l.dataset.l) ? '#9dc3f7' : ''; });
+    if(page !== (a.leftSelect || 'Slide Master')) return fail('Chưa đúng trang! Hãy chọn trang đầu tiên "Slide Master" ở ngăn trái.');
+    if(accept.indexOf(what) < 0) return fail('Chưa đúng dòng! Hãy chọn dòng cấp 1 hoặc tất cả.');
+    done = true;
+    setTimeout(function(){ if(!document.body.contains(body)) return; closeMosPopup(); checkCorrect(); }, 500);
+  }
+  body.onclick = function(e){
+    var lv = e.target.closest('.p6ms-lv');
+    choose(lv ? 'level'+lv.dataset.l : 'all');
+  };
+  body.onkeydown = function(e){ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='a'){ e.preventDefault(); choose('all'); } };
+}
+PPT2_POP['ppt-master-select'] = p6MasterSelect;
+
+/* ============================================================
+   ADVANCED PROPERTIES — thẻ Summary         [P6-Q7 bước 3]
+   popupAnswer:{ category:'Online' }
+============================================================ */
+function p6Properties(step){
+  var want = (step.popupAnswer || {}).category;
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:540px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Properties</button></div>';
+  sim.querySelector('button').onclick = function(){ p6Properties(step); };
+  var btn = 'type="button" style="padding:6px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:3px;text-align:left;min-width:200px;"';
+  var fields = ['Title','Subject','Author','Manager','Company','Category','Keywords','Comments','Hyperlink base'];
+  var rows = fields.map(function(f){
+    return '<label style="display:flex;align-items:center;gap:8px;"><span style="width:110px;">'+f+':</span>'
+      +'<input type="text" data-f="'+f+'" autocomplete="off" style="flex:1;min-width:0;'+P2_INP+'"></label>';
+  }).join('');
+  var tabs = ['General','Summary','Statistics','Contents','Custom'].map(function(t){
+    return '<button type="button" class="p6pr-tab" data-t="'+t+'" style="padding:4px 10px;cursor:pointer;color:#111;border:1px solid #9ca3af;border-bottom:none;">'+t+'</button>';
+  }).join('');
+  p2Shell('Info › Properties',
+     '<div id="p6pr_step1" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:120px;">'
+    +'<div style="color:#111;">👉 Nháy <b>Properties ▾</b>, rồi chọn <b>Advanced Properties</b>.</div>'
+    +'<button id="p6pr_prop" '+btn+'>Properties ▾</button>'
+    +'<button id="p6pr_adv" '+btn+' hidden>Advanced Properties</button></div>'
+    +'<div id="p6pr_step2" hidden>'
+    +'<div style="display:flex;gap:2px;">'+tabs+'</div>'
+    +'<div style="border:1px solid #9ca3af;padding:10px;background:#fff;">'
+    +'<div id="p6pr_sum" style="display:flex;flex-direction:column;gap:5px;">'+rows+'</div>'
+    +'<div id="p6pr_other" style="display:none;min-height:240px;color:#6b7280;">Thẻ này không có ô cần nhập.</div></div>'
+    +'<div class="pp-error" id="p6pr_err"></div>'
+    +'<div class="pp-btn-row"><button class="pp-btn pp-btn-ok" id="p6pr_ok">OK</button><button class="pp-btn pp-btn-cancel" onclick="closeMosPopup()">Cancel</button></div></div>', 420);
+
+  function el(id){ return document.getElementById('p6pr_'+id); }
+  el('prop').onclick = function(){ el('adv').hidden = false; };
+  function tab(name){
+    sim.querySelectorAll('.p6pr-tab').forEach(function(t){
+      var on = t.dataset.t===name; t.style.background = on ? '#fff' : '#e5e7eb'; t.style.fontWeight = on ? 'bold' : 'normal';
+    });
+    el('sum').style.display = name==='Summary' ? 'flex' : 'none';
+    el('other').style.display = name==='Summary' ? 'none' : 'block';
+  }
+  sim.querySelectorAll('.p6pr-tab').forEach(function(t){ t.onclick = function(){ tab(t.dataset.t); }; });
+  el('adv').onclick = function(){ el('step1').style.display = 'none'; el('step2').hidden = false; tab('Summary'); };
+
+  function ok(){
+    _hidePopupError('p6pr_err');
+    var v = sim.querySelector('input[data-f="Category"]').value.trim();
+    if(want !== undefined && v !== want){
+      checkWrong();
+      _showPopupError('p6pr_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ Chưa đúng! Summary › Category → "'+want+'"');
+      return;
+    }
+    XLWB.setProp('Categories', v);
+    closeMosPopup(); checkCorrect();
+  }
+  el('ok').onclick = ok;
+  el('sum').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); ok(); } });
+}
+PPT2_POP['ppt-properties'] = p6Properties;
+
+/* ============================================================
+   XÓA SLIDE BẰNG PHÍM DELETE                [P7-Q1 bước 4]
+   popupType:'ppt-delete-key', popupAnswer:{ targetSlide:'Slide 10' }
+============================================================ */
+(function(){
+  function curStep(){
+    try{ return PROJECTS[currentProject][currentQuestion].steps[currentStep]; }catch(e){ return null; }
+  }
+  function hint(html){ var h = document.getElementById('p7dk_hint'); if(h) h.innerHTML = html; }
+
+  PPT2_POP['ppt-delete-key'] = function(step){
+    XLWB.setView('sorter');   /* đang ở Slide Sorter */
+    var sim = document.getElementById('simulator0'); if(!sim) return;
+    sim.innerHTML = '<div id="p7dk_hint" style="padding:10px 14px;background:#fff7ed;color:#111;border:1px solid #fdba74;border-radius:6px;font-size:14px;">'
+      + '👉 Nháy chọn Slide cần xóa trong khung <b>Slide Sorter</b> bên dưới, rồi nhấn phím <b>Delete</b> trên bàn phím.</div>'
+      + (step.img ? '<img src="'+step.img+'" style="width:100%;height:auto;display:block;">' : '');
+  };
+
+  /* bắt ở giai đoạn capture: chọn sai slide thì chặn, không cho xóa */
+  document.addEventListener('keydown', function(e){
+    var step = curStep();
+    if(!step || step.popupType !== 'ppt-delete-key') return;
+    if(e.key !== 'Delete' && e.key !== 'Backspace') return;
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+    e.preventDefault(); e.stopPropagation();
+    if(e.repeat) return;
+
+    var want = (step.popupAnswer || {}).targetSlide;
+    var st = XLWB.getState(), sl = XLWB.getSelection();
+    var picked = sl && sl.obj === undefined && String(sl.range).split(',').length === 1 ? st.slides[+sl.range - 1] : null;
+    if(!picked){ hint('❌ Hãy nháy chọn <b>một</b> Slide trong khung Slide Sorter trước, rồi nhấn Delete.'); return; }
+    if(picked.name !== want){
+      checkWrong();
+      hint('❌ ' + (testMode ? 'Chưa đúng, hãy thử lại.' : 'Sai Slide! Hãy chọn: <b>'+want+'</b>'));
+      return;
+    }
+    XLWB.deleteSlide(want);
+    closeMosPopup(); checkCorrect();
+  }, true);
+})();
+
+/* ============================================================
+   COMMENT — ghi chú trên đối tượng          [P7-Q5 bước 4]
+   popupAnswer:{ text:'Update', slide:'Slide 6', objName:'Table 6' }
+   Đăng bằng phím Enter hoặc nút ➤
+============================================================ */
+function p7Comment(step){
+  var a = step.popupAnswer || {}, want = a.text, slide = a.slide || 'Slide 6', obj = a.objName || 'Table 6';
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:400px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Comments</button></div>';
+  sim.querySelector('button').onclick = function(){ p7Comment(step); };
+  p2Shell('Comments',
+     '<div style="color:#111;">👉 Nhập ghi chú rồi nhấn <b>Enter</b> (hoặc nút <b>➤</b>).</div>'
+    +'<div style="background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:10px;color:#111;">'
+    +'<div style="font-weight:bold;margin-bottom:6px;">👤 New comment · '+obj+'</div>'
+    +'<div style="display:flex;gap:6px;">'
+    +'<input type="text" id="p7cm_in" placeholder="Start a conversation" autocomplete="off" style="flex:1;min-width:0;'+P2_INP+'">'
+    +'<button type="button" id="p7cm_post" title="Post comment" style="padding:4px 12px;cursor:pointer;color:#fff;background:#b7472a;border:none;border-radius:4px;">➤</button>'
+    +'</div></div><div class="pp-error" id="p7cm_err"></div>', 340);
+
+  var inp = document.getElementById('p7cm_in');
+  function post(){
+    var v = inp.value.trim();
+    _hidePopupError('p7cm_err');
+    if(v === '') return;
+    if(want !== undefined && v !== want){
+      checkWrong();
+      _showPopupError('p7cm_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ Chưa đúng! Nội dung ghi chú → "'+want+'"');
+      return;
+    }
+    XLWB.setProp('Comment:'+slide+'!'+obj, v);
+    closeMosPopup(); checkCorrect();
+  }
+  document.getElementById('p7cm_post').onclick = post;
+  inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); post(); } });
+  setTimeout(function(){ inp.focus(); }, 50);
+}
+PPT2_POP['ppt-comment'] = p7Comment;
+
+/* ============================================================
+   HEADER AND FOOTER                   [P7-Q6, P8-Q5]
+   popupAnswer:{ footerOn:true, footer:'EIM' }  — chỉ bấm Apply
+   Slide và tên đối tượng lấy từ xlVerify
+============================================================ */
+function p7HeaderFooter(step){
+  var a = step.popupAnswer || {}, want = a.footer;
+  var target = [].concat(a.xlVerify || []).filter(function(v){ return v.sheet && v.obj; })[0] || {};
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:500px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Header and Footer</button></div>';
+  sim.querySelector('button').onclick = function(){ p7HeaderFooter(step); };
+  function check(id, label){ return '<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="'+id+'"> '+label+'</label>'; }
+  var tab = 'type="button" style="padding:4px 10px;cursor:pointer;color:#111;border:1px solid #9ca3af;border-bottom:none;"';
+  var btn = 'type="button" style="padding:6px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;"';
+  p2Shell('Header and Footer',
+     '<div style="display:flex;gap:2px;"><button id="p7hf_t1" '+tab+'>Slide</button><button id="p7hf_t2" '+tab+'>Notes and Handouts</button></div>'
+    +'<div style="border:1px solid #9ca3af;background:#fff;color:#111;padding:10px;min-height:150px;">'
+    +'<div id="p7hf_slide" style="display:flex;flex-direction:column;gap:7px;">'
+    +'<b>Include on slide</b>'+check('p7hf_date','Date and time')+check('p7hf_num','Slide number')+check('p7hf_on','Footer')
+    +'<input type="text" id="p7hf_text" disabled autocomplete="off" style="'+P2_INP+';margin-left:22px;width:calc(100% - 22px);box-sizing:border-box;">'
+    +check('p7hf_title',"Don't show on title slide")+'</div>'
+    +'<div id="p7hf_notes" style="display:none;color:#6b7280;">Thẻ dùng cho trang ghi chú và tài liệu phát tay.</div></div>'
+    +'<div class="pp-error" id="p7hf_err"></div>'
+    +'<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">'
+    +'<button id="p7hf_apply" '+btn+'>Apply</button><button id="p7hf_all" '+btn+'>Apply to All</button>'
+    +'<button '+btn+' onclick="closeMosPopup()">Cancel</button></div>', 400);
+
+  function el(id){ return document.getElementById('p7hf_'+id); }
+  var current = 'Slide';
+  function tabTo(name){
+    current = name;
+    el('t1').style.background = name==='Slide' ? '#fff' : '#e5e7eb';
+    el('t2').style.background = name==='Slide' ? '#e5e7eb' : '#fff';
+    el('slide').style.display = name==='Slide' ? 'flex' : 'none';
+    el('notes').style.display = name==='Slide' ? 'none' : 'block';
+  }
+  el('t1').onclick = function(){ tabTo('Slide'); };
+  el('t2').onclick = function(){ tabTo('Notes'); };
+  tabTo('Slide');
+  el('on').onchange = function(){ el('text').disabled = !el('on').checked; if(el('on').checked) el('text').focus(); };
+
+  function apply(all){
+    _hidePopupError('p7hf_err');
+    var v = el('text').value.trim(), err = '';
+    if(current !== 'Slide') err = 'Hãy chọn thẻ Slide.';
+    else if(!el('on').checked) err = 'Hãy đánh dấu ô Footer.';
+    else if(want !== undefined && v !== want) err = 'Nội dung Footer → "'+want+'"';
+    else if(all) err = 'Đề yêu cầu chỉ một slide: hãy chọn Apply.';
+    if(err){
+      checkWrong();
+      _showPopupError('p7hf_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ '+err);
+      return;
+    }
+    if(!step.xlApply && target.sheet){        /* bước chưa có xlApply thì popup tự ghi Footer */
+      var name = target.obj.name;
+      if(XLWB.getObject(target.sheet, name)) XLWB.setObject(target.sheet, name, {text:v});
+      else XLWB.addObject(target.sheet, {name:name, type:'text', x:330, y:490, w:300, h:36, text:v, style:{size:14, align:'center', color:'#7f7f7f'}});
+    }
+    closeMosPopup(); checkCorrect();
+  }
+  el('apply').onclick = function(){ apply(false); };
+  el('all').onclick = function(){ apply(true); };
+  el('text').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); apply(false); } });
+}
+PPT2_POP['ppt-header-footer'] = p7HeaderFooter;
+
+/* ============================================================
+   SET UP SHOW                              [P8-Q1 bước 4]
+   popupAnswer:{ showType:'Browsed by an individual (window)', advance:'Manually' }
+============================================================ */
+function p8SetupShow(step){
+  var a = step.popupAnswer || {};
+  var sim = document.getElementById('simulator0'); if(!sim) return;
+  sim.innerHTML = '<div style="min-height:520px;"><button type="button" style="padding:8px 14px;cursor:pointer;color:#111;background:#fff;border:1px solid #9ca3af;border-radius:4px;">Mở lại Set Up Show</button></div>';
+  sim.querySelector('button').onclick = function(){ p8SetupShow(step); };
+  function group(title, body){
+    return '<fieldset style="border:1px solid #9ca3af;border-radius:4px;padding:6px 10px;margin:0;color:#111;background:#fff;"><legend style="font-weight:bold;">'+title+'</legend>'
+      +'<div style="display:flex;flex-direction:column;gap:5px;">'+body+'</div></fieldset>';
+  }
+  function radio(name, val, on){ return '<label style="display:flex;gap:6px;"><input type="radio" name="'+name+'" value="'+val+'"'+(on?' checked':'')+'> '+val+'</label>'; }
+  function box(label){ return '<label style="display:flex;gap:6px;"><input type="checkbox"> '+label+'</label>'; }
+  p2Shell('Set Up Show',
+     group('Show type', radio('p8st','Presented by a speaker (full screen)',true)+radio('p8st','Browsed by an individual (window)')+radio('p8st','Browsed at a kiosk (full screen)'))
+    +group('Show options', box("Loop continuously until 'Esc'")+box('Show without narration')+box('Show without animation'))
+    +group('Show slides', radio('p8sl','All',true)+radio('p8sl','From / To'))
+    +group('Advance slides', radio('p8ad','Manually')+radio('p8ad','Using timings, if present',true))
+    +'<div class="pp-error" id="p8ss_err"></div>'
+    +'<div class="pp-btn-row"><button class="pp-btn pp-btn-ok" id="p8ss_ok">OK</button><button class="pp-btn pp-btn-cancel" onclick="closeMosPopup()">Cancel</button></div>', 420);
+  function val(n){ var c = sim.querySelector('input[name="'+n+'"]:checked'); return c ? c.value : ''; }
+  document.getElementById('p8ss_ok').onclick = function(){
+    _hidePopupError('p8ss_err');
+    var err = [];
+    if(a.showType && val('p8st') !== a.showType) err.push('Show type → '+a.showType);
+    if(a.advance  && val('p8ad') !== a.advance)  err.push('Advance slides → '+a.advance);
+    if(err.length){
+      checkWrong();
+      _showPopupError('p8ss_err', testMode ? '❌ Chưa đúng, hãy thử lại.' : '❌ Chưa đúng! '+err.join(' | '));
+      return;
+    }
+    XLWB.setProp('ShowType', val('p8st')); XLWB.setProp('AdvanceSlides', val('p8ad'));
+    closeMosPopup(); checkCorrect();
+  };
+}
+PPT2_POP['ppt-setup-show'] = p8SetupShow;
